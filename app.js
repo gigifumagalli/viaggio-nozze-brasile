@@ -1,5 +1,5 @@
 // ============================================================
-// Interactive Sequential Map & Live Budget Simulator
+// Interactive Sequential Map (60fps Playback) & Live Budget Simulator
 // Elena & Gigi · Brasile & Argentina (Settembre 2027)
 // ============================================================
 
@@ -22,23 +22,28 @@
     flightClass: 'economy',
     includeExtras: true,
     focusedId: null,
+    detailId: null,
     isPlaying: false,
     playIndex: -1,
     activePreset: 'marina',
     prevMarketMid: null
   };
 
-  // Map & Animation Handles
+  // Map & 60fps Animation Handles
   let map = null;
   let svgOverlay = null;
-  let svgGroup = null;
+  let svgBaseGroup = null;
+  let svgActiveTrail = null;
   let markersMap = new Map();
   let legLabelsLayer = null;
   let planeMarker = null;
+  let planeSvgEl = null;
+
   let playTimer = null;
   let endFitTimer = null;
   let planeCleanupTimer = null;
   let planeAnimFrame = null;
+  let progressAnimFrame = null;
   let dragSrcId = null;
   let lastTrip = null;
 
@@ -55,15 +60,37 @@
     shareBtnLabel: document.getElementById('share-btn-label'),
 
     storyCard: document.getElementById('story-card'),
+    storyPhotoWrap: document.getElementById('story-photo-wrap'),
+    storyImg: document.getElementById('story-img'),
     storyStepIndex: document.getElementById('story-step-index'),
     storyTitle: document.getElementById('story-title'),
     storyDates: document.getElementById('story-dates'),
     storyLeg: document.getElementById('story-leg'),
     storyDesc: document.getElementById('story-desc'),
-    storyMarina: document.getElementById('story-marina'),
     storyCostVal: document.getElementById('story-cost-val'),
-    storyNote: document.getElementById('story-note'),
+    storyExpandBtn: document.getElementById('story-expand-btn'),
+    storyExpandLabel: document.getElementById('story-expand-label'),
     storyClose: document.getElementById('story-close'),
+    storyProgressTrack: document.getElementById('story-progress-track'),
+    storyProgressFill: document.getElementById('story-progress-fill'),
+
+    detailBackdrop: document.getElementById('detail-backdrop'),
+    detailSheet: document.getElementById('detail-sheet'),
+    detailClose: document.getElementById('detail-close'),
+    detailImg: document.getElementById('detail-img'),
+    detailMetaTop: document.getElementById('detail-meta-top'),
+    detailTitle: document.getElementById('detail-title'),
+    detailTagline: document.getElementById('detail-tagline'),
+    detailDates: document.getElementById('detail-dates'),
+    detailCost: document.getElementById('detail-cost'),
+    detailAirport: document.getElementById('detail-airport'),
+    detailLeg: document.getElementById('detail-leg'),
+    detailAttractions: document.getElementById('detail-attractions'),
+    detailMarina: document.getElementById('detail-marina'),
+    detailTip: document.getElementById('detail-tip'),
+    detailPrev: document.getElementById('detail-prev'),
+    detailNext: document.getElementById('detail-next'),
+    detailNavPos: document.getElementById('detail-nav-pos'),
 
     btnPrev: document.getElementById('btn-prev'),
     btnPlay: document.getElementById('btn-play'),
@@ -133,6 +160,10 @@
   function setStoryVisible(visible) {
     el.storyCard.hidden = !visible;
     el.mapStage.classList.toggle('has-story', visible);
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
   // ============================================================
@@ -352,7 +383,7 @@
   }
 
   // ============================================================
-  // Leaflet Map + Curved SVG Route Overlay + Animated Plane
+  // Leaflet Map + Curved SVG Route Overlay + 60fps Plane Engine
   // ============================================================
   function initMap() {
     map = L.map('map', {
@@ -366,9 +397,8 @@
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // Key-free Esri World Topo Map (warm editorial relief, rivers, borders, clear South America geography)
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+      attribution: 'Tiles &copy; Esri',
       maxZoom: 18
     }).addTo(map);
 
@@ -392,8 +422,17 @@
     `;
     svgOverlay.appendChild(defs);
 
-    svgGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    svgOverlay.appendChild(svgGroup);
+    svgBaseGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svgOverlay.appendChild(svgBaseGroup);
+
+    svgActiveTrail = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svgActiveTrail.setAttribute('fill', 'none');
+    svgActiveTrail.setAttribute('stroke', '#3D2422');
+    svgActiveTrail.setAttribute('stroke-width', '3.8');
+    svgActiveTrail.setAttribute('stroke-linecap', 'round');
+    svgActiveTrail.style.display = 'none';
+    svgOverlay.appendChild(svgActiveTrail);
+
     map.getPanes().overlayPane.appendChild(svgOverlay);
 
     legLabelsLayer = L.layerGroup().addTo(map);
@@ -430,53 +469,72 @@
     return (Math.atan2(dy, dx) * 180) / Math.PI;
   }
 
+  function getArcGeometry(fromId, toId) {
+    const from = DATA.stops[fromId];
+    const to = DATA.stops[toId];
+    const p1 = map.latLngToLayerPoint([from.lat, from.lng]);
+    const p2 = map.latLngToLayerPoint([to.lat, to.lng]);
+    const pixelDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const ctrl = computeQuadraticControl(p1, p2);
+    const tStart = Math.min(0.28, 18 / Math.max(pixelDist, 1));
+    const tEnd = Math.max(0.72, 1 - 21 / Math.max(pixelDist, 1));
+    const startPt = evalQuadratic(p1, ctrl, p2, tStart);
+    const endPt = evalQuadratic(p1, ctrl, p2, tEnd);
+    return { p1, p2, ctrl, pixelDist, startPt, endPt };
+  }
+
   function drawRouteArcs(trip) {
     if (!map || !trip) return;
-    svgGroup.innerHTML = '';
+    svgBaseGroup.innerHTML = '';
     legLabelsLayer.clearLayers();
 
     if (trip.legs.length === 0) return;
 
-    const topLeft = map.containerPointToLayerPoint([0, 0]);
+    // Give generous buffer around viewport so SVG never clips during smooth panTo glides
+    const pad = 320;
+    const topLeft = map.containerPointToLayerPoint([-pad, -pad]);
     const size = map.getSize();
     L.DomUtil.setPosition(svgOverlay, topLeft);
-    svgOverlay.setAttribute('width', size.x);
-    svgOverlay.setAttribute('height', size.y);
-    svgGroup.setAttribute('transform', `translate(${-topLeft.x}, ${-topLeft.y})`);
+    svgOverlay.setAttribute('width', size.x + pad * 2);
+    svgOverlay.setAttribute('height', size.y + pad * 2);
+    const tx = `translate(${-topLeft.x}, ${-topLeft.y})`;
+    svgBaseGroup.setAttribute('transform', tx);
+    svgActiveTrail.setAttribute('transform', tx);
+
+    const activeIds = trip.activeIds;
+    const focusedIdx = state.focusedId ? activeIds.indexOf(state.focusedId) : -1;
 
     trip.legs.forEach((leg, idx) => {
-      const from = DATA.stops[leg.fromId];
-      const to = DATA.stops[leg.toId];
-      const p1 = map.latLngToLayerPoint([from.lat, from.lng]);
-      const p2 = map.latLngToLayerPoint([to.lat, to.lng]);
-      const pixelDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      const ctrl = computeQuadraticControl(p1, p2);
-
-      // Fixed pixel trim (~18px start, ~21px end) so arrowheads always land neatly outside 32px bubbles
-      const tStart = Math.min(0.28, 18 / Math.max(pixelDist, 1));
-      const tEnd = Math.max(0.72, 1 - 21 / Math.max(pixelDist, 1));
-      const startPt = evalQuadratic(p1, ctrl, p2, tStart);
-      const endPt = evalQuadratic(p1, ctrl, p2, tEnd);
-
+      const { p1, p2, ctrl, pixelDist, startPt, endPt } = getArcGeometry(leg.fromId, leg.toId);
       const isActiveLeg = state.focusedId === leg.toId;
+      const isCompletedLeg = state.isPlaying && focusedIdx > idx + 1;
+      const isFutureLeg = state.isPlaying && focusedIdx >= 0 && idx >= focusedIdx;
       const isShuttle = leg.type === 'shuttle';
 
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       path.setAttribute('d', `M ${startPt.x} ${startPt.y} Q ${ctrl.x} ${ctrl.y} ${endPt.x} ${endPt.y}`);
       path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', isActiveLeg ? '#3D2422' : isShuttle ? '#42593F' : '#9C5343');
-      path.setAttribute('stroke-width', isActiveLeg ? '3.5' : '2.5');
-      path.setAttribute('stroke-opacity', isActiveLeg ? '0.96' : '0.82');
-      if (isShuttle) {
-        path.setAttribute('stroke-dasharray', '6 5');
-      }
-      path.setAttribute(
-        'marker-end',
-        isActiveLeg ? 'url(#arrow-active)' : isShuttle ? 'url(#arrow-shuttle)' : 'url(#arrow-flight)'
-      );
-      svgGroup.appendChild(path);
 
-      // Only draw leg pill when endpoints are far enough apart on screen to avoid marker collisions
+      if (isActiveLeg && !planeAnimFrame) {
+        path.setAttribute('stroke', '#3D2422');
+        path.setAttribute('stroke-width', '3.4');
+        path.setAttribute('stroke-opacity', '0.96');
+        path.setAttribute('marker-end', 'url(#arrow-active)');
+      } else if (isFutureLeg) {
+        path.setAttribute('stroke', '#9C5343');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('stroke-opacity', '0.32');
+        path.setAttribute('stroke-dasharray', '5 6');
+      } else {
+        path.setAttribute('stroke', isCompletedLeg ? '#3D2422' : isShuttle ? '#42593F' : '#9C5343');
+        path.setAttribute('stroke-width', isCompletedLeg ? '2.8' : '2.4');
+        path.setAttribute('stroke-opacity', isCompletedLeg ? '0.88' : '0.82');
+        if (isShuttle && !isCompletedLeg) path.setAttribute('stroke-dasharray', '6 5');
+        path.setAttribute('marker-end', isCompletedLeg ? 'url(#arrow-active)' : isShuttle ? 'url(#arrow-shuttle)' : 'url(#arrow-flight)');
+      }
+
+      svgBaseGroup.appendChild(path);
+
       if (pixelDist >= 105 || isActiveLeg) {
         const midPt = evalQuadratic(p1, ctrl, p2, 0.5);
         const midLatLng = map.layerPointToLatLng(L.point(midPt.x, midPt.y));
@@ -513,8 +571,8 @@
       const icon = L.divIcon({
         className: 'stop-marker-root',
         html: `
-          <div class="${classes.join(' ')}">
-            <span class="pin-bubble">${isEnabled ? num : '×'}</span>
+          <div class="${classes.join(' ')}" data-pin-id="${id}">
+            <span class="pin-bubble">${isEnabled ? num : '×'}<span class="pin-ripple"></span></span>
             <span class="pin-label">${stop.shortName}</span>
           </div>
         `,
@@ -539,11 +597,19 @@
     });
   }
 
+  function triggerPinRipple(id) {
+    const pinEl = document.querySelector(`.stop-pin[data-pin-id="${id}"]`);
+    if (!pinEl) return;
+    pinEl.classList.remove('is-arriving');
+    void pinEl.offsetWidth;
+    pinEl.classList.add('is-arriving');
+  }
+
   function fitMapToActive(trip, animate = true) {
     const ids = trip.activeIds.length > 0 ? trip.activeIds : state.order;
     const coords = ids.map((id) => [DATA.stops[id].lat, DATA.stops[id].lng]);
     if (coords.length === 1) {
-      map.flyTo(coords[0], 7, { duration: animate ? 0.65 : 0 });
+      map.flyTo(coords[0], 6, { duration: animate ? 0.65 : 0 });
     } else {
       map.fitBounds(coords, {
         paddingTopLeft: [56, 56],
@@ -554,7 +620,54 @@
     }
   }
 
+  // Persistent plane marker (created ONCE, moved with setLatLng & rotated with GPU CSS transform)
+  function ensurePlaneMarker(startLatLng) {
+    if (!planeMarker) {
+      const icon = L.divIcon({
+        className: 'plane-marker',
+        html: `<svg class="plane-marker-svg" width="26" height="26" viewBox="0 0 24 24"><path fill="#3D2422" stroke="#FFFFFF" stroke-width="1.3" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+      planeMarker = L.marker(startLatLng, {
+        icon,
+        interactive: false,
+        zIndexOffset: 950
+      }).addTo(map);
+      planeSvgEl = planeMarker.getElement()?.querySelector('.plane-marker-svg') || null;
+    } else {
+      planeMarker.setLatLng(startLatLng);
+      planeSvgEl = planeMarker.getElement()?.querySelector('.plane-marker-svg') || null;
+    }
+  }
+
   function clearPlaneAnimation() {
+    if (planeAnimFrame) {
+      cancelAnimationFrame(planeAnimFrame);
+      planeAnimFrame = null;
+    }
+    if (progressAnimFrame) {
+      cancelAnimationFrame(progressAnimFrame);
+      progressAnimFrame = null;
+    }
+    if (planeCleanupTimer) {
+      clearTimeout(planeCleanupTimer);
+      planeCleanupTimer = null;
+    }
+    if (svgActiveTrail) {
+      svgActiveTrail.style.display = 'none';
+    }
+    if (planeMarker) {
+      map.removeLayer(planeMarker);
+      planeMarker = null;
+      planeSvgEl = null;
+    }
+    el.storyProgressTrack.hidden = true;
+    el.storyProgressFill.style.width = '0%';
+  }
+
+  // Smooth 60fps flight glide along curved arc + progressive SVG trail + smooth pan (NO zoom bounce!)
+  function animateFlightLegSmooth(fromId, toId, durationMs = 1550, onArrive = null) {
     if (planeAnimFrame) {
       cancelAnimationFrame(planeAnimFrame);
       planeAnimFrame = null;
@@ -563,70 +676,135 @@
       clearTimeout(planeCleanupTimer);
       planeCleanupTimer = null;
     }
-    if (planeMarker) {
-      map.removeLayer(planeMarker);
-      planeMarker = null;
-    }
-  }
-
-  function animatePlaneAlongLeg(fromId, toId, durationMs = 1100) {
-    clearPlaneAnimation();
 
     const from = DATA.stops[fromId];
     const to = DATA.stops[toId];
 
-    const makeIcon = (angleDeg) =>
-      L.divIcon({
-        className: 'plane-marker',
-        html: `<svg width="24" height="24" viewBox="0 0 24 24" style="transform: rotate(${angleDeg + 90}deg);"><path fill="#3D2422" stroke="#FFFFFF" stroke-width="1.2" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      });
+    // Smoothly pan camera toward destination (offset slightly right on desktop to clear the top-left Story Card)
+    const targetPt = map.project([to.lat, to.lng], map.getZoom());
+    const offsetX = window.innerWidth > 980 ? -110 : 0;
+    const offsetY = window.innerWidth > 980 ? -15 : -45;
+    const panTarget = map.unproject(L.point(targetPt.x + offsetX, targetPt.y + offsetY), map.getZoom());
 
-    planeMarker = L.marker([from.lat, from.lng], {
-      icon: makeIcon(0),
-      interactive: false,
-      zIndexOffset: 900
-    }).addTo(map);
+    map.panTo(panTarget, {
+      animate: true,
+      duration: Math.max(1.1, durationMs / 1000),
+      easeLinearity: 0.22,
+      noMoveStart: false
+    });
+
+    // Build progressive trail path once at current zoom (stays locked to overlayPane during panTo!)
+    const geom = getArcGeometry(fromId, toId);
+    const dStr = `M ${geom.p1.x} ${geom.p1.y} Q ${geom.ctrl.x} ${geom.ctrl.y} ${geom.p2.x} ${geom.p2.y}`;
+    svgActiveTrail.setAttribute('d', dStr);
+    const totalLen = svgActiveTrail.getTotalLength();
+    svgActiveTrail.setAttribute('stroke-dasharray', `${totalLen}`);
+    svgActiveTrail.setAttribute('stroke-dashoffset', `${totalLen}`);
+    svgActiveTrail.style.display = 'block';
+
+    ensurePlaneMarker([from.lat, from.lng]);
 
     const startTime = performance.now();
 
     function frame(now) {
-      if (!planeMarker) return;
       const rawT = Math.min(1, (now - startTime) / durationMs);
-      const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+      const t = easeInOutCubic(rawT);
 
-      const p1 = map.latLngToLayerPoint([from.lat, from.lng]);
-      const p2 = map.latLngToLayerPoint([to.lat, to.lng]);
-      const ctrl = computeQuadraticControl(p1, p2);
-      const pt = evalQuadratic(p1, ctrl, p2, t);
-      const angle = evalQuadraticAngle(p1, ctrl, p2, t);
+      const pt = evalQuadratic(geom.p1, geom.ctrl, geom.p2, t);
+      const angle = evalQuadraticAngle(geom.p1, geom.ctrl, geom.p2, t);
       const latLng = map.layerPointToLatLng(L.point(pt.x, pt.y));
 
-      planeMarker.setLatLng(latLng);
-      planeMarker.setIcon(makeIcon(angle));
+      if (planeMarker) {
+        planeMarker.setLatLng(latLng);
+        if (!planeSvgEl) {
+          planeSvgEl = planeMarker.getElement()?.querySelector('.plane-marker-svg') || null;
+        }
+        if (planeSvgEl) {
+          planeSvgEl.style.transform = `rotate(${angle + 90}deg)`;
+        }
+      }
+
+      svgActiveTrail.setAttribute('stroke-dashoffset', `${Math.max(0, totalLen * (1 - t))}`);
 
       if (rawT < 1) {
         planeAnimFrame = requestAnimationFrame(frame);
       } else {
         planeAnimFrame = null;
-        planeCleanupTimer = setTimeout(() => {
-          if (planeMarker && !state.isPlaying) {
-            map.removeLayer(planeMarker);
-            planeMarker = null;
-          }
-          planeCleanupTimer = null;
-        }, 650);
+        svgActiveTrail.style.display = 'none';
+        triggerPinRipple(toId);
+        if (onArrive) onArrive();
+
+        if (!state.isPlaying) {
+          planeCleanupTimer = setTimeout(() => {
+            if (planeMarker && !state.isPlaying) {
+              map.removeLayer(planeMarker);
+              planeMarker = null;
+              planeSvgEl = null;
+            }
+            planeCleanupTimer = null;
+          }, 700);
+        }
       }
     }
 
     planeAnimFrame = requestAnimationFrame(frame);
   }
 
+  function runStoryProgressBar(durationMs) {
+    if (progressAnimFrame) cancelAnimationFrame(progressAnimFrame);
+    el.storyProgressTrack.hidden = false;
+    el.storyProgressFill.style.width = '0%';
+    const start = performance.now();
+
+    function tick(now) {
+      if (!state.isPlaying) {
+        el.storyProgressTrack.hidden = true;
+        return;
+      }
+      const p = Math.min(1, (now - start) / durationMs);
+      el.storyProgressFill.style.width = `${p * 100}%`;
+      if (p < 1) {
+        progressAnimFrame = requestAnimationFrame(tick);
+      } else {
+        progressAnimFrame = null;
+      }
+    }
+    progressAnimFrame = requestAnimationFrame(tick);
+  }
+
   // ============================================================
-  // Sequential Focus & Playback Engine
+  // Sequential Focus, Playback & Destination Detail Modal
   // ============================================================
-  function focusStop(id, fly = true, prevId = null) {
+  function populateStoryCard(id, trip) {
+    const stop = DATA.stops[id];
+    const sched = trip.schedule.get(id);
+    const activeIds = trip.activeIds;
+    const stepPos = activeIds.indexOf(id);
+
+    el.storyImg.src = stop.image;
+    el.storyImg.alt = stop.imageAlt;
+    el.storyStepIndex.textContent = `Tappa ${stepPos + 1} di ${activeIds.length} · ${stop.country}`;
+    el.storyTitle.textContent = stop.name;
+    el.storyDates.textContent = `${formatDateIT(sched.start)} · ${formatDateIT(sched.end)} 2027 · ${sched.nights} ${sched.nights === 1 ? 'notte' : 'notti'}`;
+
+    const incomingLeg = trip.legs.find((l) => l.toId === id);
+    const scale = displayScale();
+    if (incomingLeg) {
+      const fromName = DATA.stops[incomingLeg.fromId].shortName;
+      el.storyLeg.textContent = `Arrivo da ${fromName} (${incomingLeg.fromCode} → ${incomingLeg.toCode}): ${incomingLeg.duration} · circa ${fmtEur(incomingLeg.mid * scale)} ${state.perDivisor === 1 ? 'a testa' : 'in due'}`;
+    } else {
+      el.storyLeg.textContent = `Prima tappa dall'Europa (arrivo via ${stop.airportName} · ${stop.airport})`;
+    }
+
+    el.storyDesc.textContent = stop.getSummary(sched.nights);
+    const sc = trip.stopCosts.get(id);
+    el.storyCostVal.textContent = `${fmtEur(sc.mid * scale)} ${state.perDivisor === 1 ? 'a testa' : 'in due'}`;
+    el.storyExpandLabel.textContent = `Esplora foto e attrazioni (${stop.attractions.length})`;
+    setStoryVisible(true);
+    el.pbProgressText.textContent = `Tappa ${stepPos + 1} di ${activeIds.length}`;
+  }
+
+  function focusStop(id, pan = true, prevId = null) {
     if (endFitTimer) {
       clearTimeout(endFitTimer);
       endFitTimer = null;
@@ -642,55 +820,32 @@
 
     state.focusedId = id;
     const stop = DATA.stops[id];
-    const sched = trip.schedule.get(id);
-    const activeIds = trip.activeIds;
-    const stepPos = activeIds.indexOf(id);
-    state.playIndex = stepPos;
+    state.playIndex = trip.activeIds.indexOf(id);
 
-    el.storyStepIndex.textContent = `Tappa ${stepPos + 1} di ${activeIds.length} · ${stop.country}`;
-    el.storyTitle.textContent = stop.name;
-    el.storyDates.textContent = `${formatDateIT(sched.start)} · ${formatDateIT(sched.end)} 2027 · ${sched.nights} ${sched.nights === 1 ? 'notte' : 'notti'}`;
-
-    const incomingLeg = trip.legs.find((l) => l.toId === id);
-    const scale = displayScale();
-    if (incomingLeg) {
-      const fromName = DATA.stops[incomingLeg.fromId].shortName;
-      el.storyLeg.textContent = `Arrivo da ${fromName} (${incomingLeg.fromCode} → ${incomingLeg.toCode}): ${incomingLeg.duration} (${incomingLeg.stopsLabel}) · circa ${fmtEur(incomingLeg.mid * scale)} ${state.perDivisor === 1 ? 'a testa' : 'in due'}`;
-    } else {
-      el.storyLeg.textContent = `Prima tappa dall'Europa (arrivo via ${stop.airportName} · ${stop.airport})`;
-    }
-
-    el.storyDesc.textContent = stop.getSummary(sched.nights);
-    el.storyMarina.textContent = stop.marinaNote;
-    const sc = trip.stopCosts.get(id);
-    el.storyCostVal.textContent = `${fmtEur(sc.mid * scale)} ${state.perDivisor === 1 ? 'a testa' : 'in due'}`;
-    el.storyNote.textContent = stop.tip;
-    setStoryVisible(true);
-
-    el.pbProgressText.textContent = `Tappa ${stepPos + 1} di ${activeIds.length}`;
-
+    populateStoryCard(id, trip);
     renderMapMarkers(trip);
     drawRouteArcs(trip);
     highlightFocusedRow(id);
 
-    if (fly) {
+    if (pan) {
       if (prevId && DATA.stops[prevId]) {
-        const pFrom = DATA.stops[prevId];
-        map.once('moveend', () => {
-          if (state.focusedId === id) {
-            animatePlaneAlongLeg(prevId, id, 1050);
-          }
+        animateFlightLegSmooth(prevId, id, 1450, () => {
+          drawRouteArcs(lastTrip);
         });
-        map.flyToBounds(
-          [
-            [pFrom.lat, pFrom.lng],
-            [stop.lat, stop.lng]
-          ],
-          { padding: [86, 86], maxZoom: 6, duration: 0.6 }
-        );
       } else {
         clearPlaneAnimation();
-        map.flyTo([stop.lat, stop.lng], Math.min(6, stop.zoom), { duration: 0.65 });
+        const desiredZoom = Math.max(map.getZoom(), window.innerWidth > 980 ? 5 : 4);
+        const targetPt = map.project([stop.lat, stop.lng], desiredZoom);
+        const offsetX = window.innerWidth > 980 ? -105 : 0;
+        const offsetY = window.innerWidth > 980 ? -15 : -45;
+        const targetLatLng = map.unproject(L.point(targetPt.x + offsetX, targetPt.y + offsetY), desiredZoom);
+
+        if (map.getZoom() !== desiredZoom) {
+          map.setView(targetLatLng, desiredZoom, { animate: true, duration: 0.7 });
+        } else {
+          map.panTo(targetLatLng, { animate: true, duration: 0.75, easeLinearity: 0.25 });
+        }
+        triggerPinRipple(id);
       }
     }
   }
@@ -723,6 +878,8 @@
 
   function startPlayback() {
     stopPlayback();
+    closeDetailModal();
+
     const trip = lastTrip || computeTrip();
     const ids = trip.activeIds;
     if (ids.length === 0) return;
@@ -730,34 +887,74 @@
     state.isPlaying = true;
     updatePlaybackButtons();
 
-    let idx = state.focusedId ? ids.indexOf(state.focusedId) : -1;
-    if (idx < 0 || idx >= ids.length - 1) {
-      focusStop(ids[0], true, null);
-    }
+    // Lock into a steady smooth playback zoom ONCE (no zoom bouncing between legs!)
+    const playZoom = window.innerWidth > 980 ? 5 : 4;
+    let startIdx = state.focusedId ? ids.indexOf(state.focusedId) : -1;
+    if (startIdx < 0 || startIdx >= ids.length - 1) startIdx = 0;
 
-    const advance = () => {
+    const firstStop = DATA.stops[ids[startIdx]];
+    const firstPt = map.project([firstStop.lat, firstStop.lng], playZoom);
+    const offsetX = window.innerWidth > 980 ? -110 : 0;
+    const offsetY = window.innerWidth > 980 ? -15 : -45;
+    const firstCenter = map.unproject(L.point(firstPt.x + offsetX, firstPt.y + offsetY), playZoom);
+
+    const beginSequence = () => {
       if (!state.isPlaying) return;
-      const active = getActiveIds();
-      const cur = active.indexOf(state.focusedId);
-      if (cur >= 0 && cur < active.length - 1) {
-        const nextId = active[cur + 1];
-        focusStop(nextId, true, active[cur]);
-        playTimer = setTimeout(advance, 3200);
-      } else {
-        stopPlayback();
-        endFitTimer = setTimeout(() => {
-          endFitTimer = null;
-          if (!state.isPlaying && lastTrip) {
-            state.focusedId = null;
-            setStoryVisible(false);
-            renderAll(false);
-            fitMapToActive(lastTrip, true);
-          }
-        }, 1800);
-      }
+      state.focusedId = ids[startIdx];
+      populateStoryCard(ids[startIdx], lastTrip);
+      renderMapMarkers(lastTrip);
+      drawRouteArcs(lastTrip);
+      highlightFocusedRow(ids[startIdx]);
+      triggerPinRipple(ids[startIdx]);
+
+      const dwellMs = 2400;
+      const flightMs = 1650;
+      runStoryProgressBar(dwellMs);
+
+      const flyNext = () => {
+        if (!state.isPlaying) return;
+        const active = getActiveIds();
+        const cur = active.indexOf(state.focusedId);
+        if (cur >= 0 && cur < active.length - 1) {
+          const fromId = active[cur];
+          const nextId = active[cur + 1];
+          state.focusedId = nextId;
+          populateStoryCard(nextId, lastTrip);
+          renderMapMarkers(lastTrip);
+          drawRouteArcs(lastTrip);
+          highlightFocusedRow(nextId);
+
+          el.storyProgressTrack.hidden = true;
+          animateFlightLegSmooth(fromId, nextId, flightMs, () => {
+            if (!state.isPlaying) return;
+            drawRouteArcs(lastTrip);
+            runStoryProgressBar(dwellMs);
+            playTimer = setTimeout(flyNext, dwellMs);
+          });
+        } else {
+          stopPlayback();
+          endFitTimer = setTimeout(() => {
+            endFitTimer = null;
+            if (!state.isPlaying && lastTrip) {
+              fitMapToActive(lastTrip, true);
+            }
+          }, 1200);
+        }
+      };
+
+      playTimer = setTimeout(flyNext, dwellMs);
     };
 
-    playTimer = setTimeout(advance, 2600);
+    if (map.getZoom() !== playZoom) {
+      map.once('moveend', () => {
+        drawRouteArcs(lastTrip);
+        beginSequence();
+      });
+      map.setView(firstCenter, playZoom, { animate: true, duration: 0.65 });
+    } else {
+      map.panTo(firstCenter, { animate: true, duration: 0.65, easeLinearity: 0.25 });
+      playTimer = setTimeout(beginSequence, 450);
+    }
   }
 
   function stopPlayback() {
@@ -772,6 +969,7 @@
     }
     clearPlaneAnimation();
     updatePlaybackButtons();
+    if (lastTrip) drawRouteArcs(lastTrip);
   }
 
   function updatePlaybackButtons() {
@@ -780,6 +978,101 @@
     el.iconPause.hidden = !state.isPlaying;
     el.playLabel.textContent = state.isPlaying ? 'Pausa' : 'Riproduci viaggio';
     el.dockPlayBtn.textContent = state.isPlaying ? 'Pausa' : 'Riproduci';
+  }
+
+  // ============================================================
+  // Expandable Destination Detail Sheet (Photos & Attractions)
+  // ============================================================
+  function openDetailModal(id) {
+    const stop = DATA.stops[id];
+    if (!stop) return;
+    stopPlayback();
+
+    state.detailId = id;
+    const trip = lastTrip || computeTrip();
+    const isEnabled = state.enabled.has(id);
+    const activeIds = trip.activeIds;
+    const activePos = activeIds.indexOf(id);
+    const sched = trip.schedule.get(id);
+    const scale = displayScale();
+    const unitLabel = state.perDivisor === 1 ? 'a testa' : 'in due';
+
+    el.detailImg.src = stop.image;
+    el.detailImg.alt = stop.imageAlt;
+    el.detailMetaTop.textContent = isEnabled
+      ? `Tappa ${activePos + 1} di ${activeIds.length} · ${stop.country}`
+      : `Tappa esclusa · ${stop.country}`;
+    el.detailTitle.textContent = stop.name;
+    el.detailTagline.textContent = stop.tagline;
+
+    el.detailDates.textContent = isEnabled && sched
+      ? `${formatDateIT(sched.start)} · ${formatDateIT(sched.end)} 2027 (${sched.nights} notti)`
+      : `${state.nights[id]} notti consigliate`;
+
+    const sc = trip.stopCosts.get(id);
+    el.detailCost.textContent = `${fmtEur(sc.mid * scale)} ${unitLabel}`;
+    el.detailAirport.textContent = `${stop.airportName} (${stop.airport})`;
+
+    if (isEnabled) {
+      const incomingLeg = trip.legs.find((l) => l.toId === id);
+      if (incomingLeg) {
+        const fromName = DATA.stops[incomingLeg.fromId].shortName;
+        el.detailLeg.textContent = `Collegamento da ${fromName} (${incomingLeg.fromCode} → ${incomingLeg.toCode}): ${incomingLeg.duration} (${incomingLeg.stopsLabel}) · volo stimato ${fmtEur(incomingLeg.mid * scale)} ${unitLabel}`;
+      } else {
+        el.detailLeg.textContent = `Prima tappa dall'Europa: arrivo diretto o con 1 scalo via ${stop.airportName} (${stop.airport})`;
+      }
+      el.detailLeg.hidden = false;
+    } else {
+      el.detailLeg.hidden = true;
+    }
+
+    el.detailAttractions.innerHTML = stop.attractions
+      .map(
+        (attr, i) => `
+        <li class="attraction-item">
+          <span class="attraction-num">${i + 1}</span>
+          <div>
+            <div class="attraction-head">
+              <span class="attraction-name">${attr.name}</span>
+              <span class="attraction-time">${attr.duration}</span>
+            </div>
+            <p class="attraction-desc">${attr.desc}</p>
+          </div>
+        </li>
+      `
+      )
+      .join('');
+
+    el.detailMarina.textContent = stop.marinaNote.replace(/^Nota Call Marina:\s*/i, '');
+    el.detailTip.textContent = stop.tip;
+
+    const navList = isEnabled && activeIds.length > 0 ? activeIds : state.order;
+    const navIdx = navList.indexOf(id);
+    el.detailNavPos.textContent = `${navIdx + 1} / ${navList.length}`;
+
+    el.detailBackdrop.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    if (isEnabled) {
+      focusStop(id, true);
+    }
+  }
+
+  function closeDetailModal() {
+    if (!state.detailId && el.detailBackdrop.hidden) return;
+    state.detailId = null;
+    el.detailBackdrop.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function stepDetailModal(delta) {
+    if (!state.detailId) return;
+    const trip = lastTrip || computeTrip();
+    const navList = state.enabled.has(state.detailId) && trip.activeIds.length > 0 ? trip.activeIds : state.order;
+    const idx = navList.indexOf(state.detailId);
+    if (idx === -1) return;
+    const nextIdx = (idx + delta + navList.length) % navList.length;
+    openDetailModal(navList[nextIdx]);
   }
 
   // ============================================================
@@ -923,9 +1216,12 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>
           </div>
 
-          <span class="stop-order-num">${isEnabled ? activePos : '×'}</span>
+          <div class="stop-thumb-wrap" role="button" tabindex="0" title="Apri foto e attrazioni di ${stop.name}">
+            <img class="stop-thumb" src="${stop.image}" alt="${stop.imageAlt}" loading="lazy" />
+            <span class="stop-order-badge">${isEnabled ? activePos : '×'}</span>
+          </div>
 
-          <div class="stop-info" role="button" tabindex="0" title="Mostra sulla mappa">
+          <div class="stop-info" role="button" tabindex="0" title="Apri foto, attrazioni e posizione sulla mappa">
             <div class="stop-name-line">
               <span class="stop-name">${stop.name}</span>
               <span class="stop-country">${stop.country}</span>
@@ -956,16 +1252,29 @@
           </div>
         </div>
         <div class="stop-cost-strip">
-          <span>${isEnabled ? 'Alloggio, transfer e attività stimate' : 'Esclusa dal calcolo'}</span>
+          <button type="button" class="stop-detail-link" data-act="detail">Foto e attrazioni (${stop.attractions.length})</button>
           <span class="stop-cost-amount">${costText}</span>
         </div>
       `;
+
+      const openOrFocus = () => openDetailModal(id);
+
+      const thumbEl = li.querySelector('.stop-thumb-wrap');
+      thumbEl.addEventListener('click', openOrFocus);
+      thumbEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openOrFocus();
+        }
+      });
 
       const infoEl = li.querySelector('.stop-info');
       infoEl.addEventListener('click', () => {
         if (state.enabled.has(id)) {
           stopPlayback();
           focusStop(id, true);
+        } else {
+          openDetailModal(id);
         }
       });
       infoEl.addEventListener('keydown', (e) => {
@@ -974,9 +1283,13 @@
           if (state.enabled.has(id)) {
             stopPlayback();
             focusStop(id, true);
+          } else {
+            openDetailModal(id);
           }
         }
       });
+
+      li.querySelector('[data-act="detail"]').addEventListener('click', openOrFocus);
 
       li.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
         toggleStop(id, e.target.checked);
@@ -1055,7 +1368,7 @@
         if (dayOfSept <= 10) {
           alerts.push({
             good: true,
-            html: `<strong>Lençóis Maranhenses dal ${formatDateIT(sched.start)}:</strong> tempismo ideale per settembre, trovate ancora le lagune principali piene con molta meno folla rispetto ad agosto.`
+            html: `<strong>Lençóis Maranhenses dal ${formatDateIT(sched.start)}:</strong> tempismo ideale per settembre, trovate ancora le lagune principali piene. Con TAP Air Portugal c'è il collegamento Zurigo/Milano via Lisbona diretto su São Luís (1 scalo).`
           });
         } else {
           alerts.push({
@@ -1307,12 +1620,36 @@
       fitMapToActive(lastTrip, true);
     });
 
-    el.storyClose.addEventListener('click', () => {
+    el.storyClose.addEventListener('click', (e) => {
+      e.stopPropagation();
       stopPlayback();
       state.focusedId = null;
       setStoryVisible(false);
       renderAll(false);
     });
+
+    el.storyExpandBtn.addEventListener('click', () => {
+      if (state.focusedId) openDetailModal(state.focusedId);
+    });
+
+    el.storyPhotoWrap.addEventListener('click', () => {
+      if (state.focusedId) openDetailModal(state.focusedId);
+    });
+
+    el.storyPhotoWrap.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && state.focusedId) {
+        e.preventDefault();
+        openDetailModal(state.focusedId);
+      }
+    });
+
+    // Detail Modal controls
+    el.detailClose.addEventListener('click', closeDetailModal);
+    el.detailBackdrop.addEventListener('click', (e) => {
+      if (e.target === el.detailBackdrop) closeDetailModal();
+    });
+    el.detailPrev.addEventListener('click', () => stepDetailModal(-1));
+    el.detailNext.addEventListener('click', () => stepDetailModal(1));
 
     el.btnShare.addEventListener('click', async () => {
       const shareUrl = buildShareURL();
@@ -1334,6 +1671,17 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (state.detailId) {
+        if (e.key === 'Escape') {
+          closeDetailModal();
+        } else if (e.key === 'ArrowRight') {
+          stepDetailModal(1);
+        } else if (e.key === 'ArrowLeft') {
+          stepDetailModal(-1);
+        }
+        return;
+      }
+
       const activeEl = document.activeElement;
       if (
         activeEl &&

@@ -53,27 +53,34 @@
 
       <!-- Active Stop Story Overlay -->
       <aside class="story-card" id="story-card" aria-live="polite" hidden>
-        <div class="story-header">
-          <div class="story-heading-group">
-            <span class="story-step-index" id="story-step-index">Tappa 1 di 7</span>
-            <h2 class="story-title" id="story-title">Lençóis Maranhenses</h2>
-            <p class="story-dates" id="story-dates">3 set · 6 set 2027 · 3 notti</p>
-          </div>
-          <button type="button" class="icon-close-btn" id="story-close" aria-label="Chiudi scheda tappa">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div class="story-photo-wrap" id="story-photo-wrap" role="button" tabindex="0" title="Espandi foto e attrazioni">
+          <img id="story-img" class="story-photo" src="" alt="" loading="lazy" />
+          <button type="button" class="icon-close-btn story-photo-close" id="story-close" aria-label="Chiudi scheda tappa">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
+          <span class="story-step-overlay" id="story-step-index">Tappa 1 di 7</span>
         </div>
 
-        <p class="story-leg" id="story-leg"></p>
-        <p class="story-desc" id="story-desc"></p>
-        <p class="story-marina" id="story-marina"></p>
+        <div class="story-body">
+          <h2 class="story-title" id="story-title">Lençóis Maranhenses</h2>
+          <p class="story-dates" id="story-dates">3 set · 6 set 2027 · 3 notti</p>
+          <p class="story-leg" id="story-leg"></p>
+          <p class="story-desc" id="story-desc"></p>
 
-        <div class="story-footer">
-          <div class="story-cost">
-            <span class="story-cost-label">Impatto tappa</span>
-            <strong class="story-cost-val" id="story-cost-val">€1.110</strong>
+          <div class="story-footer">
+            <div class="story-cost">
+              <span class="story-cost-label">Impatto tappa</span>
+              <strong class="story-cost-val" id="story-cost-val">€1.110</strong>
+            </div>
+            <button type="button" class="story-expand-btn" id="story-expand-btn">
+              <span id="story-expand-label">Esplora foto e attrazioni (5)</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
-          <div class="story-note" id="story-note"></div>
+        </div>
+
+        <div class="story-progress-track" id="story-progress-track" hidden>
+          <div class="story-progress-fill" id="story-progress-fill"></div>
         </div>
       </aside>
 
@@ -197,7 +204,7 @@
       <div class="stops-block">
         <div class="section-row">
           <h2>Sequenza tappe</h2>
-          <span class="section-hint">Attiva, rimuovi o sposta l'ordine</span>
+          <span class="section-hint">Clicca su una tappa per foto e attrazioni</span>
         </div>
 
         <ol class="stops-list" id="stops-list"></ol>
@@ -227,7 +234,7 @@
             <tbody id="breakdown-tbody"></tbody>
           </table>
           <p class="breakdown-footnote">
-            Stime di mercato settembre 2027 basate su tariffe reali LATAM, Azul, SWISS, Aerolíneas Argentinas, lodge del Pantanal Nord e boutique hotel 4 stelle. La stima agenzia applica il margine cumulativo Tour Operator italiano più agenzia (+30% fino a +40% sui servizi a terra, +18% fino a +24% sui voli e quota gestione pratica €450-€750) in linea con la fascia €20.000-€25.000 emersa nella call con Marina.
+            Stime di mercato settembre 2027 basate su tariffe reali LATAM, Azul, TAP, SWISS, Aerolíneas Argentinas, lodge del Pantanal Nord e boutique hotel 4 stelle. La stima agenzia applica il margine cumulativo Tour Operator italiano più agenzia (+30% fino a +40% sui servizi a terra, +18% fino a +24% sui voli e quota gestione pratica €450-€750) in linea con la fascia €20.000-€25.000 emersa nella call con Marina.
           </p>
         </div>
       </details>
@@ -237,6 +244,71 @@
       </footer>
     </section>
   </main>
+
+  <!-- Expandable Destination Detail Modal (Photos + Curated Attractions) -->
+  <div class="detail-backdrop" id="detail-backdrop" hidden>
+    <div class="detail-sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="detail-hero">
+        <img id="detail-img" class="detail-hero-img" src="" alt="" />
+        <div class="detail-hero-scrim" aria-hidden="true"></div>
+        <button type="button" class="detail-close-btn" id="detail-close" aria-label="Chiudi dettagli tappa">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="detail-hero-caption">
+          <span class="detail-meta-top" id="detail-meta-top">Tappa 1 di 7 · Brasile</span>
+          <h2 class="detail-title" id="detail-title">Lençóis Maranhenses</h2>
+          <p class="detail-tagline" id="detail-tagline"></p>
+        </div>
+      </div>
+
+      <div class="detail-content">
+        <div class="detail-facts">
+          <div class="detail-fact">
+            <span class="fact-label">Date stimate</span>
+            <strong class="fact-value" id="detail-dates">3 set · 6 set 2027</strong>
+          </div>
+          <div class="detail-fact">
+            <span class="fact-label">Impatto tappa</span>
+            <strong class="fact-value fact-value-accent" id="detail-cost">€1.110 in due</strong>
+          </div>
+          <div class="detail-fact">
+            <span class="fact-label">Aeroporto</span>
+            <strong class="fact-value" id="detail-airport">São Luís (SLZ)</strong>
+          </div>
+        </div>
+
+        <p class="detail-leg-line" id="detail-leg"></p>
+
+        <div class="detail-section">
+          <h3>Cosa vedere e fare qui</h3>
+          <ol class="attractions-list" id="detail-attractions"></ol>
+        </div>
+
+        <div class="detail-notes-grid">
+          <div class="detail-note-box">
+            <strong>Dalla call con Marina</strong>
+            <p id="detail-marina"></p>
+          </div>
+          <div class="detail-note-box detail-note-tip">
+            <strong>Consiglio stagionale e voli</strong>
+            <p id="detail-tip"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-nav">
+        <button type="button" class="detail-nav-btn" id="detail-prev">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Tappa precedente</span>
+        </button>
+        <span class="detail-nav-pos" id="detail-nav-pos">1 / 7</span>
+        <button type="button" class="detail-nav-btn" id="detail-next">
+          <span>Tappa successiva</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Mobile Sticky Bottom Price Bar -->
   <div class="mobile-dock" id="mobile-dock" aria-live="polite">
