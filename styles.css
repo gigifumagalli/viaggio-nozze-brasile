@@ -960,6 +960,29 @@ button, select, input {
   padding: 9px 12px;
   font-size: var(--text-sm);
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.savings-sources-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--sage);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: color 150ms var(--ease);
+}
+
+.savings-sources-link:hover {
+  color: var(--ink);
 }
 
 .options-grid {
@@ -1892,6 +1915,77 @@ button, select, input {
   font-size: var(--text-sm);
   color: var(--ink-muted);
   line-height: 1.5;
+}
+
+/* Cost Sources Accordion */
+.sources-body {
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sources-intro {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.sources-intro strong {
+  color: var(--ink);
+}
+
+.sources-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sources-group-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sources-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.sources-list strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.source-link {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 150ms var(--ease);
+}
+
+.source-link:hover {
+  color: var(--ink);
+}
+
+.sources-open-box {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ochre-soft);
+  border-left: 3px solid var(--ochre);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  line-height: 1.45;
 }
 
 .panel-footer {

@@ -115,6 +115,9 @@
     priceAgencyRange: document.getElementById('price-agency-range'),
     priceDelta: document.getElementById('price-delta'),
     savingsText: document.getElementById('savings-text'),
+    btnOpenSources: document.getElementById('btn-open-sources'),
+    btnBreakdownSources: document.getElementById('btn-breakdown-sources'),
+    sourcesDetails: document.getElementById('sources-details'),
 
     optPantanal: document.getElementById('opt-pantanal'),
     optSp: document.getElementById('opt-sp'),
@@ -1855,6 +1858,16 @@
     el.bannerBackBtn.addEventListener('click', () => closeExplorer(true));
     el.explorerPrev.addEventListener('click', () => stepExplorer(-1));
     el.explorerNext.addEventListener('click', () => stepExplorer(1));
+
+    const openSourcesSection = () => {
+      if (!el.sourcesDetails) return;
+      el.sourcesDetails.open = true;
+      requestAnimationFrame(() => {
+        el.sourcesDetails.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+    if (el.btnOpenSources) el.btnOpenSources.addEventListener('click', openSourcesSection);
+    if (el.btnBreakdownSources) el.btnBreakdownSources.addEventListener('click', openSourcesSection);
 
     el.btnShare.addEventListener('click', async () => {
       const shareUrl = buildShareURL();

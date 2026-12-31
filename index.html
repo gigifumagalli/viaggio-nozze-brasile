@@ -158,6 +158,7 @@
 
           <div class="savings-bar" id="savings-bar">
             <span class="savings-text" id="savings-text">Risparmio stimato senza doppio ricarico Tour Operator: circa €4.960 (in due)</span>
+            <button type="button" class="savings-sources-link" id="btn-open-sources">Vedi fonti</button>
           </div>
 
           <!-- Global Trip Options -->
@@ -242,8 +243,103 @@
               <tbody id="breakdown-tbody"></tbody>
             </table>
             <p class="breakdown-footnote">
-              Tariffe calibrate su inventario live Duffel e listini diretti verificati al 31 dicembre 2026 (TAP, SWISS, LATAM, Azul con bagagli in stiva, Aerolíneas Argentinas, Duffel Stays 4 stelle boutique, Jaguar Eco Lodge, Araras Eco Lodge, Taguatur, Iguataxi, DiscoverCars, La Ventana, Bondinho, polizze IATI/Heymondo). La stima agenzia applica il moltiplicatore reale della filiera DMC più Tour Operator italiano più agenzia (1,35x - 1,60x sui servizi prenotati), coerente con la fascia €20.000-€25.000 emersa nella call con Marina.
+              Tariffe calibrate su inventario live Duffel e listini diretti verificati al 31 dicembre 2026 (TAP, SWISS, LATAM, Azul con bagagli in stiva, Aerolíneas Argentinas, Duffel Stays 4 stelle boutique, Jaguar Eco Lodge, Araras Eco Lodge, Taguatur, Iguataxi, DiscoverCars, La Ventana, Bondinho, polizze IATI/Heymondo). La stima agenzia applica il moltiplicatore reale della filiera DMC più Tour Operator italiano più agenzia (1,35x - 1,60x sui servizi prenotati), coerente con la fascia €20.000-€25.000 emersa nella call con Marina. <button type="button" class="text-action-btn" id="btn-breakdown-sources">Apri tutte le fonti verificabili</button>
             </p>
+          </div>
+        </details>
+
+        <!-- Verifiable Price Sources -->
+        <details class="breakdown-details sources-details" id="sources-details">
+          <summary class="breakdown-summary">
+            <span>Fonti e verifica dei prezzi (31 dic 2026)</span>
+            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="breakdown-body sources-body">
+            <p class="sources-intro">
+              Tutti i prezzi del simulatore sono stati rilevati il <strong>31 dicembre 2026</strong> sulle date 2-23 settembre 2027 (alta stagione Pantanal e stagione asciutta con lagune piene nei Lençóis) utilizzando il cambio di riferimento BCE del 30 dicembre 2026 (<strong>1 EUR = 1,0597 USD = 6,0104 BRL</strong>).
+            </p>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Voli e bagagli</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Voli Europa A/R e tratte interne (Economy):</strong> ricerca live del 31/12/2026 su inventario <a class="source-link" href="https://duffel.com/" target="_blank" rel="noopener noreferrer">Duffel</a> (TAP Air Portugal, SWISS+LATAM, Azul, LATAM, GOL, Aerolíneas Argentinas: €4.359-€5.478 in due con bagagli).
+                </li>
+                <li>
+                  <strong>Sovrapprezzo Premium Economy:</strong> rilevazione live del 31/12/2026 sulle stesse date su <a class="source-link" href="https://www.kayak.it/" target="_blank" rel="noopener noreferrer">Kayak Italia</a> (+€932/persona da Zurigo, +€893/persona da Milano, tariffe Premium Light con 2 scali).
+                </li>
+                <li>
+                  <strong>Bagagli in stiva voli interni Brasile:</strong> listino Azul per la prima valigia da 23 kg (175-250 R$ a tratta, circa €349-€499 su 6 tratte in due) verificato tramite <a class="source-link" href="https://www.melhoresdestinos.com.br/" target="_blank" rel="noopener noreferrer">Melhores Destinos</a>.
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Hotel 4 stelle boutique (16 notti + notte tecnica Cuiabá)</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Tariffe soggiorno camera doppia:</strong> inventario live <a class="source-link" href="https://duffel.com/" target="_blank" rel="noopener noreferrer">Duffel</a> (Stays, 31/12/2026) e <a class="source-link" href="https://www.kayak.com.br/" target="_blank" rel="noopener noreferrer">Kayak Brasile</a> su strutture 4 stelle di riferimento: Brisamar / Hotel Luzeiros (São Luís), Gran Lençóis Flat / Porto Preguiças Resort (Barreirinhas, da 413 R$/notte), D'Luca / Deville Prime (Cuiabá), JL Hotel / Recanto Cataratas (Iguazú), Kkala / Legado Mítico (Salta), El Refugio de Coquena / Marques de Tojo (Purmamarca), Patios de Cafayate, Carles Hotel / Legado Mítico (Buenos Aires), Windsor California / Hotel Arpoador (Rio), Hotel Aloe / L'Hotel PortoBay (San Paolo).
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Pantanal Nord (lodge, safari giaguaro e trasferimenti)</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Porto Jofre (giaguaro):</strong> listino 4 giorni / 3 notti di <a class="source-link" href="https://www.jaguarexperience.com.br/en/pacotes.html" target="_blank" rel="noopener noreferrer">Jaguar Eco Lodge</a> (barca condivisa da 1.810 USD/persona, barca privata 2.790 USD/persona, giornata barca extra 200 USD/persona, pensione completa e trasferimenti da Cuiabá).
+                </li>
+                <li>
+                  <strong>Transpantaneira (alternativa eco-lodge):</strong> listino alta stagione luglio-ottobre di <a class="source-link" href="https://www.amazonadventures.com/araras-eco-lodge.html" target="_blank" rel="noopener noreferrer">Araras Eco Lodge via Amazon Adventures</a> e sito ufficiale <a class="source-link" href="https://araraslodge.com.br/" target="_blank" rel="noopener noreferrer">Araras Eco Lodge</a> (2.067 USD/persona più 92 USD di tassa ambientale).
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Escursioni, ingressi parchi, auto e trasferimenti</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Lençóis Maranhenses:</strong> pacchetto 3 giorni da São Luís (transfer A/R, 4x4 dune e Atins, barca sul Rio Preguiças) da 1.045 R$/persona su <a class="source-link" href="https://taguaturonline.com.br/" target="_blank" rel="noopener noreferrer">Taguatur</a> e operatori locali.
+                </li>
+                <li>
+                  <strong>Cascate di Iguazú:</strong> ingresso lato brasiliano (149 R$/persona) su <a class="source-link" href="https://cataratasdoiguacu.com.br/" target="_blank" rel="noopener noreferrer">Cataratas do Iguaçu</a> e <a class="source-link" href="https://tickets.cataratasdoiguacu.com.br/" target="_blank" rel="noopener noreferrer">Tickets Cataratas</a>; lato argentino (60.000 ARS/persona dal giugno 2026) su <a class="source-link" href="https://www.argentina.gob.ar/parquesnacionales" target="_blank" rel="noopener noreferrer">Parques Nacionales Argentina</a>; trasferimenti privati con valico su <a class="source-link" href="https://iguataxi.com/en/rates" target="_blank" rel="noopener noreferrer">Iguataxi</a>.
+                </li>
+                <li>
+                  <strong>Auto a noleggio Salta:</strong> SUV automatico 4 giorni (€53,59/giorno; city car da €35/giorno) verificato su <a class="source-link" href="https://www.discovercars.com/es/argentina/salta" target="_blank" rel="noopener noreferrer">DiscoverCars Salta</a> e <a class="source-link" href="https://www.kayak.it/" target="_blank" rel="noopener noreferrer">Kayak Italia</a>.
+                </li>
+                <li>
+                  <strong>Tango Buenos Aires e icone di Rio:</strong> cena-spettacolo di tango (140-200 USD/persona) su <a class="source-link" href="https://laventanaweb.com/es" target="_blank" rel="noopener noreferrer">La Ventana Tango</a>; Pan di Zucchero (da 210 R$) su <a class="source-link" href="https://www.bondinho.com.br/en" target="_blank" rel="noopener noreferrer">Bondinho Pão de Açúcar</a>; Cristo Redentore su <a class="source-link" href="https://www.tremdocorcovado.rio/" target="_blank" rel="noopener noreferrer">Trem do Corcovado</a> e <a class="source-link" href="https://www.ingresso-cristo.com.br/" target="_blank" rel="noopener noreferrer">Ingresso Cristo</a> (combo ~390 R$).
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Assicurazione, cambi, imposte e profilassi</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Polizza viaggio:</strong> comparazione medico top più annullamento su viaggio €10.000-€13.000 (22-23 giorni: €394-€649 in due; solo medico top circa €100-€150 in due, acquistabile al massimo 12 mesi prima della partenza) via <a class="source-link" href="https://roams.es/seguros/seguro-viaje/sudamerica/" target="_blank" rel="noopener noreferrer">Roams</a>, <a class="source-link" href="https://www.iatiseguros.com/" target="_blank" rel="noopener noreferrer">IATI Seguros</a> e <a class="source-link" href="https://heymondo.it/" target="_blank" rel="noopener noreferrer">Heymondo</a>.
+                </li>
+                <li>
+                  <strong>Cambi e imposte:</strong> tassi ufficiali <a class="source-link" href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">BCE</a> via <a class="source-link" href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a> (30/12/2026), più IOF brasiliano del 3,5% sui pagamenti con carta estera (Decreto 12.499/2025).
+                </li>
+                <li>
+                  <strong>Vaccino febbre gialla:</strong> raccomandazione sanitaria (almeno 10 giorni prima per Pantanal e Lençóis) da <a class="source-link" href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/brazil" target="_blank" rel="noopener noreferrer">CDC Yellow Book Brasile</a> e <a class="source-link" href="https://www.gov.br/saude/pt-br" target="_blank" rel="noopener noreferrer">Ministero della Salute brasiliano</a>.
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-group">
+              <h3 class="sources-group-title">Confronto filiera agenzia e Tour Operator</h3>
+              <ul class="sources-list">
+                <li>
+                  <strong>Listini e condizioni di mercato:</strong> pacchetti Brasile e Sudamerica verificati su <a class="source-link" href="https://www.evaneos.it/" target="_blank" rel="noopener noreferrer">Evaneos</a> (14 giorni da €2.850/persona voli esclusi) e <a class="source-link" href="https://gotrekking.goworld.it/" target="_blank" rel="noopener noreferrer">Go World / Go Trekking</a> (15 giorni da €3.560/persona voli esclusi), più condizioni di consulenza e apertura pratica su <a class="source-link" href="https://www.cartorange.com/" target="_blank" rel="noopener noreferrer">CartOrange</a>. Il moltiplicatore della filiera (1,35x - 1,60x) riflette DMC locale (10-20%), Tour Operator italiano (20-30%) e provvigione agenzia (8-12%).
+                </li>
+              </ul>
+            </div>
+
+            <div class="sources-open-box">
+              <strong>Cosa resta indicativo a 20 mesi dalla partenza:</strong> la tratta <strong>Iguazú - Salta</strong> (nessuna tariffa live disponibile, stimata €226-€472 da aggregatori), la disponibilità effettiva delle camere nei lodge del Pantanal a settembre 2027 e l'andamento delle tariffe aeree e assicurative (da verificare 6-12 mesi prima della partenza).
+            </div>
           </div>
         </details>
 
