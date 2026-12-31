@@ -1124,7 +1124,17 @@
 
     el.explorerAttractions.innerHTML = stop.attractions
       .map(
-        (attr, i) => `
+        (attr, i) => {
+          const linksHtml = Array.isArray(attr.links) && attr.links.length > 0
+            ? `<div class="attraction-links">${attr.links
+                .map(
+                  (lk) =>
+                    `<a class="attr-link" href="${lk.url}" target="_blank" rel="noopener noreferrer">${lk.label}<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>`
+                )
+                .join('<span class="attr-link-sep" aria-hidden="true">·</span>')}</div>`
+            : '';
+
+          return `
         <li class="attraction-card" data-attr-idx="${i}" role="button" tabindex="0">
           <div class="attraction-photo-box">
             <img class="attraction-photo" src="${attr.image}" alt="${attr.name}" loading="lazy" />
@@ -1134,11 +1144,19 @@
             <span class="attraction-name">${attr.name}</span>
             <span class="attraction-time">${attr.duration}</span>
             <p class="attraction-desc">${attr.desc}</p>
+            ${linksHtml}
           </div>
         </li>
-      `
+      `;
+        }
       )
       .join('');
+
+    el.explorerAttractions.querySelectorAll('.attr-link').forEach((linkEl) => {
+      linkEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+    });
 
     el.explorerAttractions.querySelectorAll('.attraction-card').forEach((card) => {
       const idx = parseInt(card.dataset.attrIdx, 10);

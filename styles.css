@@ -1688,6 +1688,38 @@ button, select, input {
   margin-top: 5px;
 }
 
+.attraction-links {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.attr-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 150ms var(--ease);
+}
+
+.attr-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.attr-link-sep {
+  color: var(--border-strong);
+  font-size: var(--text-sm);
+}
+
 .explorer-notes {
   margin: 0 20px;
   display: grid;

@@ -51,7 +51,11 @@ window.TRIP_DATA = {
           lat: -2.573,
           lng: -43.133,
           image: 'images/attr/lencois_1.jpg',
-          desc: 'Salita sulla duna panoramica più celebre del parco, bagno nelle lagune d\'acqua dolce e tramonto spettacolare sulle creste di sabbia bianca.'
+          desc: 'Salita sulla duna panoramica più celebre del parco, bagno nelle lagune d\'acqua dolce e tramonto spettacolare sulle creste di sabbia bianca.',
+          links: [
+            { label: 'Melhores Destinos (Lagoa Bonita)', url: 'https://guia.melhoresdestinos.com.br/circuito-lagoa-bonita-lencois-maranhenses.html' },
+            { label: 'BucketListly Blog', url: 'https://www.bucketlistly.blog/posts/lencois-maranhenses-complete-travel-guide' }
+          ]
         },
         {
           name: 'Circuito Lagoa Azul e Lagoa da Esperança',
@@ -60,7 +64,11 @@ window.TRIP_DATA = {
           lat: -2.648,
           lng: -43.149,
           image: 'images/attr/lencois_2.jpg',
-          desc: 'Le lagune più ampie e fotogeniche vicine a Barreirinhas, tra le ultime a prosciugarsi a fine estate.'
+          desc: 'Le lagune più ampie e fotogeniche vicine a Barreirinhas, tra le ultime a prosciugarsi a fine estate.',
+          links: [
+            { label: 'PlanetaEXO Guide', url: 'https://planetaexo.com/blog/lencois-maranhenses-national-park-travel-guide' },
+            { label: 'Danae Explore', url: 'https://danae-explore.com/en/guide-to-visiting-lencois-maranhenses/' }
+          ]
         },
         {
           name: 'Santo Amaro do Maranhão',
@@ -69,7 +77,11 @@ window.TRIP_DATA = {
           lat: -2.502,
           lng: -43.254,
           image: 'images/attr/lencois_3.jpg',
-          desc: 'Lato più tranquillo e autentico del parco: le sue lagune sono più profonde e restano piene più a lungo anche a settembre.'
+          desc: 'Lato più tranquillo e autentico del parco: le sue lagune sono più profonde e restano piene più a lungo anche a settembre.',
+          links: [
+            { label: 'Ciao Dora Guide', url: 'https://ciaodora.com/lencois-maranhenses-guide/' },
+            { label: 'PlanetaEXO Guide', url: 'https://planetaexo.com/blog/lencois-maranhenses-national-park-travel-guide' }
+          ]
         },
         {
           name: 'Rio Preguiças e villaggio di Atins',
@@ -78,7 +90,11 @@ window.TRIP_DATA = {
           lat: -2.574,
           lng: -42.743,
           image: 'images/attr/lencois_4.jpg',
-          desc: 'Risalita del fiume tra mangrovie, piccole dune di Vassouras e faro di Mandacaru fino al villaggio di sabbia di Atins sull\'oceano.'
+          desc: 'Risalita del fiume tra mangrovie, piccole dune di Vassouras e faro di Mandacaru fino al villaggio di sabbia di Atins sull\'oceano.',
+          links: [
+            { label: 'PlanetaEXO Itinerario', url: 'https://planetaexo.com/trips/a/lencois-maranhenses-full-itinerary' },
+            { label: 'Ciao Dora Guide', url: 'https://ciaodora.com/lencois-maranhenses-guide/' }
+          ]
         },
         {
           name: 'Centro storico di São Luís (UNESCO)',
@@ -87,7 +103,11 @@ window.TRIP_DATA = {
           lat: -2.529,
           lng: -44.306,
           image: 'images/attr/lencois_5.jpg',
-          desc: 'Facciate coloniali ricoperte di azulejos portoghesi, vicoli storici e ristoranti tipici nella notte di arrivo o partenza.'
+          desc: 'Facciate coloniali ricoperte di azulejos portoghesi, vicoli storici e ristoranti tipici nella notte di arrivo o partenza.',
+          links: [
+            { label: 'BucketListly Blog', url: 'https://www.bucketlistly.blog/posts/lencois-maranhenses-complete-travel-guide' },
+            { label: 'PlanetaEXO Come arrivare', url: 'https://planetaexo.com/blog/how-to-get-to-lencois-maranhenses' }
+          ]
         }
       ]
     },
@@ -138,7 +158,11 @@ window.TRIP_DATA = {
           lat: -17.362,
           lng: -56.774,
           image: 'images/attr/pantanal_1.jpg',
-          desc: 'Navigazione lungo i fiumi Cuiabá, Piquiri e Três Irmãos dove i giaguari cacciano caimani e riposano sulle rive sabbiose.'
+          desc: 'Navigazione lungo i fiumi Cuiabá, Piquiri e Três Irmãos dove i giaguari cacciano caimani e riposano sulle rive sabbiose.',
+          links: [
+            { label: 'National Geographic', url: 'https://www.nationalgeographic.com/travel/article/exploring-pantanal-brazil' },
+            { label: 'PlanetaEXO Jaguar Safari', url: 'https://planetaexo.com/trips/a/pantanal-jaguar-safari-porto-jofre-cuiaba' }
+          ]
         },
         {
           name: 'Portale e strada panoramica Transpantaneira',
@@ -147,7 +171,11 @@ window.TRIP_DATA = {
           lat: -16.385,
           lng: -56.632,
           image: 'images/attr/pantanal_2.jpg',
-          desc: '145 km di pista rialzata con oltre 120 ponti in legno attraversati da capibara, caimani, jabiru e uccelli acquatici.'
+          desc: '145 km di pista rialzata con oltre 120 ponti in legno attraversati da capibara, caimani, jabiru e uccelli acquatici.',
+          links: [
+            { label: 'Moon Travel Guides', url: 'https://www.moontravelguides.com/travel/trip-ideas/pocone-and-porto-jofre-the-rodovia-transpantaneira/' },
+            { label: 'Lonely Planet Road Trips', url: 'https://www.lonelyplanet.com/articles/best-road-trips-in-brazil' }
+          ]
         },
         {
           name: 'Rio Três Irmãos · Ara Giacinto e Lontre Giganti',
@@ -156,7 +184,11 @@ window.TRIP_DATA = {
           lat: -17.285,
           lng: -56.655,
           image: 'images/attr/pantanal_3.jpg',
-          desc: 'Oltre al giaguaro, il parco ospita famiglie di lontre giganti di fiume e le rarissime ara blu giacinto in volo.'
+          desc: 'Oltre al giaguaro, il parco ospita famiglie di lontre giganti di fiume e le rarissime ara blu giacinto in volo.',
+          links: [
+            { label: 'National Geographic', url: 'https://www.nationalgeographic.com/travel/article/exploring-pantanal-brazil' },
+            { label: 'PlanetaEXO Guida Pantanal', url: 'https://planetaexo.com/blog/pantanal-wetlands-adventure-2027' }
+          ]
         },
         {
           name: 'Riserva Pixaim · Capibara e Caimani',
@@ -165,7 +197,11 @@ window.TRIP_DATA = {
           lat: -16.738,
           lng: -56.855,
           image: 'images/attr/pantanal_4.jpg',
-          desc: 'Cuore della Transpantaneira centrale, ideale per avvistamenti ravvicinati di capibara, caimani e fauna notturna.'
+          desc: 'Cuore della Transpantaneira centrale, ideale per avvistamenti ravvicinati di capibara, caimani e fauna notturna.',
+          links: [
+            { label: 'Moon Travel Guides', url: 'https://www.moontravelguides.com/travel/trip-ideas/pocone-and-porto-jofre-the-rodovia-transpantaneira/' },
+            { label: 'PlanetaEXO Guida Pantanal', url: 'https://planetaexo.com/blog/pantanal-wetlands-adventure-2027' }
+          ]
         },
         {
           name: 'Eco-lodge e tucani lungo la savana allagata',
@@ -174,7 +210,11 @@ window.TRIP_DATA = {
           lat: -16.585,
           lng: -56.742,
           image: 'images/attr/pantanal_5.jpg',
-          desc: 'Osservazione di tucani toco, passeggiate sulle passerelle sopraelevate e canoa al tramonto tra le ninfee.'
+          desc: 'Osservazione di tucani toco, passeggiate sulle passerelle sopraelevate e canoa al tramonto tra le ninfee.',
+          links: [
+            { label: 'National Geographic', url: 'https://www.nationalgeographic.com/travel/article/exploring-pantanal-brazil' },
+            { label: 'Moon Travel Guides', url: 'https://www.moontravelguides.com/travel/trip-ideas/pocone-and-porto-jofre-the-rodovia-transpantaneira/' }
+          ]
         }
       ]
     },
@@ -211,7 +251,11 @@ window.TRIP_DATA = {
           lat: -25.6953,
           lng: -54.4367,
           image: 'images/attr/iguazu_1.jpg',
-          desc: 'Trenino ecologico e passerella sospesa fin sopra il baratro alto 80 metri: il punto più impressionante dell\'intero parco.'
+          desc: 'Trenino ecologico e passerella sospesa fin sopra il baratro alto 80 metri: il punto più impressionante dell\'intero parco.',
+          links: [
+            { label: 'Lonely Planet', url: 'https://www.lonelyplanet.com/points-of-interest/garganta-del-diablo/1528173' },
+            { label: 'Parco Iguazú Ufficiale', url: 'https://iguazuargentina.com/' }
+          ]
         },
         {
           name: 'Circuito Superior e Inferior (lato argentino)',
@@ -220,7 +264,11 @@ window.TRIP_DATA = {
           lat: -25.6858,
           lng: -54.4442,
           image: 'images/attr/iguazu_2.jpg',
-          desc: 'Sentieri immersi nella foresta tra tucani, coati e farfalle per camminare in mezzo e sotto decine di cascate.'
+          desc: 'Sentieri immersi nella foresta tra tucani, coati e farfalle per camminare in mezzo e sotto decine di cascate.',
+          links: [
+            { label: 'Lonely Planet', url: 'https://www.lonelyplanet.com/points-of-interest/parque-nacional-iguazu/1146060' },
+            { label: 'Lonely Planet Italia', url: 'https://www.lonelyplanetitalia.it/articoli/consigli-di-viaggio/lo-spettacolo-delle-cascate-dell-iguazu' }
+          ]
         },
         {
           name: 'Sentiero panoramico (lato brasiliano)',
@@ -229,7 +277,11 @@ window.TRIP_DATA = {
           lat: -25.6872,
           lng: -54.4332,
           image: 'images/attr/iguazu_3.jpg',
-          desc: 'Vista frontale grandangolare su tutti i 275 salti fino alla passerella sospesa a pochi metri dagli spruzzi.'
+          desc: 'Vista frontale grandangolare su tutti i 275 salti fino alla passerella sospesa a pochi metri dagli spruzzi.',
+          links: [
+            { label: 'Cataratas do Iguaçu Ufficiale', url: 'https://cataratasdoiguacu.com.br/' },
+            { label: 'Lonely Planet Italia', url: 'https://www.lonelyplanetitalia.it/articoli/consigli-di-viaggio/lo-spettacolo-delle-cascate-dell-iguazu' }
+          ]
         },
         {
           name: 'Navigazione Gran Aventura sotto le cascate',
@@ -238,7 +290,11 @@ window.TRIP_DATA = {
           lat: -25.6780,
           lng: -54.4515,
           image: 'images/attr/iguazu_4.jpg',
-          desc: 'Gommone potente che risale il canyon del fiume Iguazú fino a sfiorare i getti d\'acqua (si esce fradici ma entusiasti).'
+          desc: 'Gommone potente che risale il canyon del fiume Iguazú fino a sfiorare i getti d\'acqua (si esce fradici ma entusiasti).',
+          links: [
+            { label: 'Parco Iguazú Ufficiale', url: 'https://iguazuargentina.com/' },
+            { label: 'Lonely Planet', url: 'https://www.lonelyplanet.com/points-of-interest/parque-nacional-iguazu/1146060' }
+          ]
         },
         {
           name: 'Parque das Aves (lato brasiliano)',
@@ -247,7 +303,11 @@ window.TRIP_DATA = {
           lat: -25.6143,
           lng: -54.4828,
           image: 'images/attr/iguazu_5.jpg',
-          desc: 'Riserva di recupero fauna a due passi dall\'ingresso del parco brasiliano, con grandi voliere walk-in tra ara e tucani.'
+          desc: 'Riserva di recupero fauna a due passi dall\'ingresso del parco brasiliano, con grandi voliere walk-in tra ara e tucani.',
+          links: [
+            { label: 'Lonely Planet', url: 'https://www.lonelyplanet.com/points-of-interest/parque-das-aves/1023230' },
+            { label: 'Sito Ufficiale Parque das Aves', url: 'https://www.parquedasaves.com.br/en/' }
+          ]
         }
       ]
     },
@@ -283,7 +343,11 @@ window.TRIP_DATA = {
           lat: -23.7468,
           lng: -65.4995,
           image: 'images/attr/salta_1.jpg',
-          desc: 'Villaggio in adobe ai piedi della celebre montagna striata di ocra, terracotta e verde, bellissima alla luce del mattino.'
+          desc: 'Villaggio in adobe ai piedi della celebre montagna striata di ocra, terracotta e verde, bellissima alla luce del mattino.',
+          links: [
+            { label: 'Sol Salute Blog', url: 'https://solsalute.com/northwest-argentina-travel/' },
+            { label: 'Flitter Fever Road Trip', url: 'https://www.flitterfever.com/salta-jujuy-road-trip/' }
+          ]
         },
         {
           name: 'Salinas Grandes via Cuesta de Lipán',
@@ -292,7 +356,11 @@ window.TRIP_DATA = {
           lat: -23.6003,
           lng: -65.8705,
           image: 'images/attr/salta_2.jpg',
-          desc: 'Salita panoramica a tornanti fino a 4.170 metri per poi scendere su una distesa accecante di sale bianco.'
+          desc: 'Salita panoramica a tornanti fino a 4.170 metri per poi scendere su una distesa accecante di sale bianco.',
+          links: [
+            { label: 'Danae Explore NOA', url: 'https://danae-explore.com/en/northern-argentina-itinerary-salta-jujuy/' },
+            { label: 'Flitter Fever Road Trip', url: 'https://www.flitterfever.com/salta-jujuy-road-trip/' }
+          ]
         },
         {
           name: 'Quebrada de Humahuaca e Hornocal (14 Colori)',
@@ -301,7 +369,11 @@ window.TRIP_DATA = {
           lat: -23.2015,
           lng: -65.3490,
           image: 'images/attr/salta_3.jpg',
-          desc: 'Valle andina Patrimonio UNESCO tra Tilcara, mercatini artigianali e il belvedere della Serranía de Hornocal.'
+          desc: 'Valle andina Patrimonio UNESCO tra Tilcara, mercatini artigianali e il belvedere della Serranía de Hornocal.',
+          links: [
+            { label: 'Sol Salute Blog', url: 'https://solsalute.com/northwest-argentina-travel/' },
+            { label: 'Danae Explore NOA', url: 'https://danae-explore.com/en/northern-argentina-itinerary-salta-jujuy/' }
+          ]
         },
         {
           name: 'Quebrada de las Conchas e vigneti di Cafayate',
@@ -310,7 +382,11 @@ window.TRIP_DATA = {
           lat: -26.0731,
           lng: -65.9761,
           image: 'images/attr/salta_4.jpg',
-          desc: 'Canyon di roccia rossa fino alle bodegas d\'alta quota famose in tutto il mondo per il Torrontés e il Malbec.'
+          desc: 'Canyon di roccia rossa fino alle bodegas d\'alta quota famose in tutto il mondo per il Torrontés e il Malbec.',
+          links: [
+            { label: 'Sol Salute Blog', url: 'https://solsalute.com/northwest-argentina-travel/' },
+            { label: 'Flitter Fever Road Trip', url: 'https://www.flitterfever.com/salta-jujuy-road-trip/' }
+          ]
         },
         {
           name: 'Centro coloniale di Salta e serata di peña',
@@ -319,7 +395,11 @@ window.TRIP_DATA = {
           lat: -24.7892,
           lng: -65.4103,
           image: 'images/attr/salta_5.jpg',
-          desc: 'Plaza 9 de Julio, empanadas salteñas e musica folkloristica dal vivo in una peña storica.'
+          desc: 'Plaza 9 de Julio, empanadas salteñas e musica folkloristica dal vivo in una peña storica.',
+          links: [
+            { label: 'Flitter Fever Road Trip', url: 'https://www.flitterfever.com/salta-jujuy-road-trip/' },
+            { label: 'Danae Explore NOA', url: 'https://danae-explore.com/en/northern-argentina-itinerary-salta-jujuy/' }
+          ]
         }
       ]
     },
@@ -355,7 +435,11 @@ window.TRIP_DATA = {
           lat: -34.5825,
           lng: -58.4235,
           image: 'images/attr/ba_1.jpg',
-          desc: 'Quartieri alberati pieni di boutique hotel, design locale, parchi e alcune delle migliori parrillas della città.'
+          desc: 'Quartieri alberati pieni di boutique hotel, design locale, parchi e alcune delle migliori parrillas della città.',
+          links: [
+            { label: 'Turismo Buenos Aires (Palermo)', url: 'https://turismo.buenosaires.gob.ar/en/recorrido/palermo' },
+            { label: 'Lonely Planet Italia', url: 'https://www.lonelyplanetitalia.it/articoli/citta-del-mondo/cosa-vedere-cosa-fare-a-buenos-aires-argentina' }
+          ]
         },
         {
           name: 'Recoleta e libreria El Ateneo Grand Splendid',
@@ -364,7 +448,11 @@ window.TRIP_DATA = {
           lat: -34.5959,
           lng: -58.3942,
           image: 'images/attr/ba_2.jpg',
-          desc: 'Architettura parigina e uno storico teatro d\'inizio Novecento trasformato nella libreria più scenografica del mondo.'
+          desc: 'Architettura parigina e uno storico teatro d\'inizio Novecento trasformato nella libreria più scenografica del mondo.',
+          links: [
+            { label: 'Turismo Buenos Aires', url: 'https://turismo.buenosaires.gob.ar/en/otros-establecimientos/el-ateneo-grand-splendid-bookstore' },
+            { label: 'Argentina Excepción', url: 'https://www.argentina-excepcion.com/en/magazine/ateneo-grand-splendid-buenos-aires' }
+          ]
         },
         {
           name: 'San Telmo, Plaza Dorrego e mercato antiquario',
@@ -373,7 +461,11 @@ window.TRIP_DATA = {
           lat: -34.6206,
           lng: -58.3718,
           image: 'images/attr/ba_3.jpg',
-          desc: 'Strade acciottolate, antiquari storici, ballerini di tango in piazza e il Mercado de San Telmo per empanadas e caffè.'
+          desc: 'Strade acciottolate, antiquari storici, ballerini di tango in piazza e il Mercado de San Telmo per empanadas e caffè.',
+          links: [
+            { label: 'Sol Salute (San Telmo)', url: 'https://solsalute.com/blog/san-telmo-market/' },
+            { label: 'The Thorough Tripper', url: 'https://thethoroughtripper.com/san-telmo-market-buenos-aires/' }
+          ]
         },
         {
           name: 'Caminito e quartiere di La Boca',
@@ -382,7 +474,11 @@ window.TRIP_DATA = {
           lat: -34.6394,
           lng: -58.3627,
           image: 'images/attr/ba_4.jpg',
-          desc: 'Le famose case in lamiera colorata del vecchio porto degli immigrati italiani a due passi dalla Bombonera.'
+          desc: 'Le famose case in lamiera colorata del vecchio porto degli immigrati italiani a due passi dalla Bombonera.',
+          links: [
+            { label: 'Lonely Planet (Caminito)', url: 'https://www.lonelyplanet.com/points-of-interest/el-caminito/394595' },
+            { label: 'Turismo Buenos Aires', url: 'https://turismo.buenosaires.gob.ar/en/otros-establecimientos/caminito' }
+          ]
         },
         {
           name: 'Puerto Madero, Puente de la Mujer e serata tango',
@@ -391,7 +487,11 @@ window.TRIP_DATA = {
           lat: -34.6079,
           lng: -58.3649,
           image: 'images/attr/ba_5.jpg',
-          desc: 'Passeggiata serale sul waterfront moderno di Calatrava prima di una cena con spettacolo di tango.'
+          desc: 'Passeggiata serale sul waterfront moderno di Calatrava prima di una cena con spettacolo di tango.',
+          links: [
+            { label: 'Turismo Buenos Aires', url: 'https://turismo.buenosaires.gob.ar/en/recorrido/puerto-madero' },
+            { label: 'Lonely Planet Top Experiences', url: 'https://www.lonelyplanet.com/articles/top-buenos-aires-experiences' }
+          ]
         }
       ]
     },
@@ -427,7 +527,11 @@ window.TRIP_DATA = {
           lat: -22.9519,
           lng: -43.2105,
           image: 'images/attr/rio_1.jpg',
-          desc: 'Salita col trenino attraverso la foresta di Tijuca fino ai 710 metri del belvedere su tutta la baia di Rio.'
+          desc: 'Salita col trenino attraverso la foresta di Tijuca fino ai 710 metri del belvedere su tutta la baia di Rio.',
+          links: [
+            { label: 'Lonely Planet (Cristo)', url: 'https://www.lonelyplanet.com/points-of-interest/cristo-redentor/1692535' },
+            { label: 'Trem do Corcovado Ufficiale', url: 'https://www.tremdocorcovado.rio/' }
+          ]
         },
         {
           name: 'Pan di Zucchero (Pão de Açúcar) al tramonto',
@@ -436,7 +540,11 @@ window.TRIP_DATA = {
           lat: -22.9492,
           lng: -43.1546,
           image: 'images/attr/rio_2.jpg',
-          desc: 'Due tratte in funivia sul Morro da Urca e sul picco principale: il miglior tramonto di Rio con le luci della città che si accendono.'
+          desc: 'Due tratte in funivia sul Morro da Urca e sul picco principale: il miglior tramonto di Rio con le luci della città che si accendono.',
+          links: [
+            { label: 'Bondinho Pão de Açúcar', url: 'https://www.bondinho.com.br/en' },
+            { label: 'Lonely Planet Rio', url: 'https://www.lonelyplanet.com/articles/top-things-to-do-in-rio-de-janeiro' }
+          ]
         },
         {
           name: 'Spiagge di Ipanema, Arpoador e Copacabana',
@@ -445,7 +553,11 @@ window.TRIP_DATA = {
           lat: -22.9876,
           lng: -43.1920,
           image: 'images/attr/rio_3.jpg',
-          desc: 'Vita da spiaggia carioca, água de coco, passeggiata sul lungomare e l\'applauso collettivo al tramonto dalla roccia di Arpoador.'
+          desc: 'Vita da spiaggia carioca, água de coco, passeggiata sul lungomare e l\'applauso collettivo al tramonto dalla roccia di Arpoador.',
+          links: [
+            { label: 'Lonely Planet Rio', url: 'https://www.lonelyplanet.com/articles/top-things-to-do-in-rio-de-janeiro' },
+            { label: 'Going to Rio Blog', url: 'https://goingtorio.com/blog/rio-de-janeiro-itinerary' }
+          ]
         },
         {
           name: 'Santa Teresa e Scalinata Selarón',
@@ -454,7 +566,11 @@ window.TRIP_DATA = {
           lat: -22.9153,
           lng: -43.1792,
           image: 'images/attr/rio_4.jpg',
-          desc: 'Quartiere collinare di atelier, ville storiche, tram giallo e la celebre scalinata ricoperta di maioliche da tutto il mondo.'
+          desc: 'Quartiere collinare di atelier, ville storiche, tram giallo e la celebre scalinata ricoperta di maioliche da tutto il mondo.',
+          links: [
+            { label: 'Nomadic Chica (Selarón)', url: 'https://www.nomadicchica.com/brazil-escadaria-selaron-in-rio-de-janeiro/' },
+            { label: 'Going to Rio Blog', url: 'https://goingtorio.com/blog/rio-de-janeiro-itinerary' }
+          ]
         },
         {
           name: 'Jardim Botânico (Viale delle Palme Imperiali)',
@@ -463,7 +579,11 @@ window.TRIP_DATA = {
           lat: -22.9675,
           lng: -43.2248,
           image: 'images/attr/rio_5.jpg',
-          desc: 'Lo storico viale di palme imperiali giganti, orchidee e scimmiette nel verde ai piedi del Corcovado.'
+          desc: 'Lo storico viale di palme imperiali giganti, orchidee e scimmiette nel verde ai piedi del Corcovado.',
+          links: [
+            { label: 'Lonely Planet', url: 'https://www.lonelyplanet.com/points-of-interest/jardim-botanico/394939' },
+            { label: 'Sito Ufficiale Jardim Botânico', url: 'https://www.gov.br/jbrj/pt-br' }
+          ]
         }
       ]
     },
@@ -499,7 +619,11 @@ window.TRIP_DATA = {
           lat: -23.5874,
           lng: -46.6576,
           image: 'images/attr/sp_1.jpg',
-          desc: 'Il grande polmone verde di San Paolo progettato da Niemeyer e Burle Marx con musei d\'arte contemporanea e laghi.'
+          desc: 'Il grande polmone verde di San Paolo progettato da Niemeyer e Burle Marx con musei d\'arte contemporanea e laghi.',
+          links: [
+            { label: 'Parco Ibirapuera Ufficiale', url: 'https://ibirapuera.org/' },
+            { label: 'Lonely Planet San Paolo', url: 'https://www.lonelyplanet.com/articles/top-things-to-do-in-sao-paulo' }
+          ]
         },
         {
           name: 'MASP · Museo d\'Arte di San Paolo',
@@ -508,7 +632,11 @@ window.TRIP_DATA = {
           lat: -23.5614,
           lng: -46.6559,
           image: 'images/attr/sp_2.jpg',
-          desc: 'L\'iconico museo sospeso sui pilastri rossi progettato da Lina Bo Bardi nel cuore di Avenida Paulista.'
+          desc: 'L\'iconico museo sospeso sui pilastri rossi progettato da Lina Bo Bardi nel cuore di Avenida Paulista.',
+          links: [
+            { label: 'MASP Sito Ufficiale', url: 'https://masp.org.br/en' },
+            { label: 'Lonely Planet San Paolo', url: 'https://www.lonelyplanet.com/articles/top-things-to-do-in-sao-paulo' }
+          ]
         },
         {
           name: 'Vila Madalena e Beco do Batman',
@@ -517,7 +645,11 @@ window.TRIP_DATA = {
           lat: -23.5567,
           lng: -46.6865,
           image: 'images/attr/sp_3.jpg',
-          desc: 'Quartiere creativo pieno di gallerie, vicoli di street art famosi nel mondo, bar curati e negozi indipendenti.'
+          desc: 'Quartiere creativo pieno di gallerie, vicoli di street art famosi nel mondo, bar curati e negozi indipendenti.',
+          links: [
+            { label: 'Caffeinated Excursions', url: 'https://caffeinatedexcursions.com/tips-for-visiting-vila-madalena-home-of-sao-paulos-batman-alley/' },
+            { label: 'Like a Local Guide', url: 'https://likealocalguide.com/sao-paulo/beco-do-batman/' }
+          ]
         },
         {
           name: 'Mercado Municipal di San Paolo',
@@ -526,7 +658,11 @@ window.TRIP_DATA = {
           lat: -23.5419,
           lng: -46.6295,
           image: 'images/attr/sp_4.jpg',
-          desc: 'Storico mercato coperto dalle grandi vetrate, celebre per la frutta tropicale esotica e lo street food paulista.'
+          desc: 'Storico mercato coperto dalle grandi vetrate, celebre per la frutta tropicale esotica e lo street food paulista.',
+          links: [
+            { label: 'Mercado Municipal Ufficiale', url: 'https://www.mercadomunicipalsp.com/' },
+            { label: 'Lonely Planet Weekend', url: 'https://www.lonelyplanet.com/articles/ultimate-weekend-sao-paulo' }
+          ]
         },
         {
           name: 'Avenida Paulista, Jardins e cene con gli amici',
@@ -535,7 +671,11 @@ window.TRIP_DATA = {
           lat: -23.5665,
           lng: -46.6635,
           image: 'images/attr/sp_5.jpg',
-          desc: 'Tempo con gli amici di famiglia e l\'amica della sorella tra i ristoranti di Jardins e Pinheiros prima del volo diretto per casa.'
+          desc: 'Tempo con gli amici di famiglia e l\'amica della sorella tra i ristoranti di Jardins e Pinheiros prima del volo diretto per casa.',
+          links: [
+            { label: 'Lonely Planet Weekend', url: 'https://www.lonelyplanet.com/articles/ultimate-weekend-sao-paulo' },
+            { label: 'Guida San Paolo (IT)', url: 'https://www.saopaulo-trip.com/it/' }
+          ]
         }
       ]
     }
