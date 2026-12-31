@@ -1142,7 +1142,13 @@
           </div>
           <div class="attraction-body">
             <span class="attraction-name">${attr.name}</span>
-            <span class="attraction-time">${attr.duration}</span>
+            <div class="attraction-meta-line">
+              <span class="attr-vibe is-${attr.styleTone || 'culture'}">${attr.style || ''}</span>
+              <span class="attr-meta-sep" aria-hidden="true">·</span>
+              <span class="attr-effort">${attr.effort || ''}</span>
+              <span class="attr-meta-sep" aria-hidden="true">·</span>
+              <span class="attraction-time">${attr.duration}</span>
+            </div>
             <p class="attraction-desc">${attr.desc}</p>
             ${linksHtml}
           </div>

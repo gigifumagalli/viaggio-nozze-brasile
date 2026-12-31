@@ -47,6 +47,9 @@ window.TRIP_DATA = {
         {
           name: 'Circuito Lagoa Bonita al tramonto',
           shortName: 'Lagoa Bonita',
+          style: 'Avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno medio (salita su duna ripida)',
           duration: 'Mezza giornata in 4x4',
           lat: -2.573,
           lng: -43.133,
@@ -60,6 +63,9 @@ window.TRIP_DATA = {
         {
           name: 'Circuito Lagoa Azul e Lagoa da Esperança',
           shortName: 'Lagoa Azul',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso-medio',
           duration: 'Mezza giornata in 4x4',
           lat: -2.648,
           lng: -43.149,
@@ -73,6 +79,9 @@ window.TRIP_DATA = {
         {
           name: 'Santo Amaro do Maranhão',
           shortName: 'Santo Amaro',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso-medio',
           duration: '1 giornata o base notturna',
           lat: -2.502,
           lng: -43.254,
@@ -86,6 +95,9 @@ window.TRIP_DATA = {
         {
           name: 'Rio Preguiças e villaggio di Atins',
           shortName: 'Rio Preguiças & Atins',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso (in barca)',
           duration: 'Giornata intera in barca',
           lat: -2.574,
           lng: -42.743,
@@ -99,6 +111,9 @@ window.TRIP_DATA = {
         {
           name: 'Centro storico di São Luís (UNESCO)',
           shortName: 'São Luís (Centro)',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: 'Mezza giornata',
           lat: -2.529,
           lng: -44.306,
@@ -154,6 +169,9 @@ window.TRIP_DATA = {
         {
           name: 'Safari fluviale a Porto Jofre (Encontro das Águas)',
           shortName: 'Porto Jofre (Giaguari)',
+          style: 'Natura & safari',
+          styleTone: 'adventure',
+          effort: 'Impegno basso (ore in barca al sole)',
           duration: 'Giornate intere in barca',
           lat: -17.362,
           lng: -56.774,
@@ -167,6 +185,9 @@ window.TRIP_DATA = {
         {
           name: 'Portale e strada panoramica Transpantaneira',
           shortName: 'Transpantaneira',
+          style: 'Avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno medio (5-6h di sterrato)',
           duration: 'Trasferimento safari da Poconé',
           lat: -16.385,
           lng: -56.632,
@@ -180,6 +201,9 @@ window.TRIP_DATA = {
         {
           name: 'Rio Três Irmãos · Ara Giacinto e Lontre Giganti',
           shortName: 'Rio Três Irmãos',
+          style: 'Natura & safari',
+          styleTone: 'adventure',
+          effort: 'Impegno basso (in barca)',
           duration: 'Mattina e tardo pomeriggio',
           lat: -17.285,
           lng: -56.655,
@@ -193,6 +217,9 @@ window.TRIP_DATA = {
         {
           name: 'Riserva Pixaim · Capibara e Caimani',
           shortName: 'Rio Pixaim',
+          style: 'Avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno basso-medio',
           duration: 'Safari in 4x4 e notturno',
           lat: -16.738,
           lng: -56.855,
@@ -206,6 +233,9 @@ window.TRIP_DATA = {
         {
           name: 'Eco-lodge e tucani lungo la savana allagata',
           shortName: 'Lodge Transpantaneira',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Alba e tramonto',
           lat: -16.585,
           lng: -56.742,
@@ -247,6 +277,9 @@ window.TRIP_DATA = {
         {
           name: 'Garganta del Diablo (lato argentino)',
           shortName: 'Garganta del Diablo',
+          style: 'Natura & panorami',
+          styleTone: 'relax',
+          effort: 'Impegno basso (trenino + passerella piana)',
           duration: 'Mezza giornata',
           lat: -25.6953,
           lng: -54.4367,
@@ -260,6 +293,9 @@ window.TRIP_DATA = {
         {
           name: 'Circuito Superior e Inferior (lato argentino)',
           shortName: 'Circuiti lato AR',
+          style: 'Natura & cammino',
+          styleTone: 'adventure',
+          effort: 'Impegno medio (3-4h a piedi)',
           duration: '3-4 ore a piedi',
           lat: -25.6858,
           lng: -54.4442,
@@ -273,6 +309,9 @@ window.TRIP_DATA = {
         {
           name: 'Sentiero panoramico (lato brasiliano)',
           shortName: 'Belvedere lato BR',
+          style: 'Relax & panorami',
+          styleTone: 'relax',
+          effort: 'Impegno basso (1,5 km facili)',
           duration: 'Mezza giornata',
           lat: -25.6872,
           lng: -54.4332,
@@ -286,6 +325,9 @@ window.TRIP_DATA = {
         {
           name: 'Navigazione Gran Aventura sotto le cascate',
           shortName: 'Barca Gran Aventura',
+          style: 'Avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno medio (rapide e spruzzi)',
           duration: '2 ore (opzionale)',
           lat: -25.6780,
           lng: -54.4515,
@@ -299,6 +341,9 @@ window.TRIP_DATA = {
         {
           name: 'Parque das Aves (lato brasiliano)',
           shortName: 'Parque das Aves',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: '1,5 ore',
           lat: -25.6143,
           lng: -54.4828,
@@ -339,6 +384,9 @@ window.TRIP_DATA = {
         {
           name: 'Purmamarca e Cerro de los Siete Colores',
           shortName: 'Purmamarca',
+          style: 'Relax & panorami',
+          styleTone: 'relax',
+          effort: 'Impegno basso (2.300 m)',
           duration: '1 notte consigliata',
           lat: -23.7468,
           lng: -65.4995,
@@ -352,6 +400,9 @@ window.TRIP_DATA = {
         {
           name: 'Salinas Grandes via Cuesta de Lipán',
           shortName: 'Salinas Grandes',
+          style: 'Road trip & avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno medio (passo a 4.170 m)',
           duration: 'Mezza giornata in auto',
           lat: -23.6003,
           lng: -65.8705,
@@ -365,6 +416,9 @@ window.TRIP_DATA = {
         {
           name: 'Quebrada de Humahuaca e Hornocal (14 Colori)',
           shortName: 'Hornocal (14 Colori)',
+          style: 'Avventura',
+          styleTone: 'adventure',
+          effort: 'Impegno medio-alto (belvedere 4.350 m)',
           duration: 'Giornata intera',
           lat: -23.2015,
           lng: -65.3490,
@@ -378,6 +432,9 @@ window.TRIP_DATA = {
         {
           name: 'Quebrada de las Conchas e vigneti di Cafayate',
           shortName: 'Cafayate & Vigneti',
+          style: 'Relax & enogastronomia',
+          styleTone: 'relax',
+          effort: 'Impegno basso (strada asfaltata)',
           duration: '1-2 giorni a sud di Salta',
           lat: -26.0731,
           lng: -65.9761,
@@ -391,6 +448,9 @@ window.TRIP_DATA = {
         {
           name: 'Centro coloniale di Salta e serata di peña',
           shortName: 'Salta Centro',
+          style: 'Cultura & relax',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: '1 serata',
           lat: -24.7892,
           lng: -65.4103,
@@ -431,6 +491,9 @@ window.TRIP_DATA = {
         {
           name: 'Palermo Soho e Bosques de Palermo',
           shortName: 'Palermo',
+          style: 'Relax & città',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Mezza giornata + serate',
           lat: -34.5825,
           lng: -58.4235,
@@ -444,6 +507,9 @@ window.TRIP_DATA = {
         {
           name: 'Recoleta e libreria El Ateneo Grand Splendid',
           shortName: 'El Ateneo / Recoleta',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: 'Mezza giornata',
           lat: -34.5959,
           lng: -58.3942,
@@ -457,6 +523,9 @@ window.TRIP_DATA = {
         {
           name: 'San Telmo, Plaza Dorrego e mercato antiquario',
           shortName: 'San Telmo',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso-medio (folla la domenica)',
           duration: 'Mezza giornata',
           lat: -34.6206,
           lng: -58.3718,
@@ -470,6 +539,9 @@ window.TRIP_DATA = {
         {
           name: 'Caminito e quartiere di La Boca',
           shortName: 'Caminito / La Boca',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: '2 ore al mattino',
           lat: -34.6394,
           lng: -58.3627,
@@ -483,6 +555,9 @@ window.TRIP_DATA = {
         {
           name: 'Puerto Madero, Puente de la Mujer e serata tango',
           shortName: 'Puerto Madero',
+          style: 'Relax & serata',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Tramonto e cena',
           lat: -34.6079,
           lng: -58.3649,
@@ -523,6 +598,9 @@ window.TRIP_DATA = {
         {
           name: 'Cristo Redentore sul Monte Corcovado',
           shortName: 'Cristo Redentore',
+          style: 'Cultura & panorami',
+          styleTone: 'culture',
+          effort: 'Impegno basso (trenino comodo)',
           duration: '2-3 ore al mattino presto',
           lat: -22.9519,
           lng: -43.2105,
@@ -536,6 +614,9 @@ window.TRIP_DATA = {
         {
           name: 'Pan di Zucchero (Pão de Açúcar) al tramonto',
           shortName: 'Pan di Zucchero',
+          style: 'Relax & panorami',
+          styleTone: 'relax',
+          effort: 'Impegno basso (funivia)',
           duration: '2-3 ore nel pomeriggio',
           lat: -22.9492,
           lng: -43.1546,
@@ -549,6 +630,9 @@ window.TRIP_DATA = {
         {
           name: 'Spiagge di Ipanema, Arpoador e Copacabana',
           shortName: 'Ipanema & Arpoador',
+          style: 'Relax',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Pomeriggio relax',
           lat: -22.9876,
           lng: -43.1920,
@@ -562,6 +646,9 @@ window.TRIP_DATA = {
         {
           name: 'Santa Teresa e Scalinata Selarón',
           shortName: 'Scalinata Selarón',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno medio (salite e scalini)',
           duration: 'Mezza giornata',
           lat: -22.9153,
           lng: -43.1792,
@@ -575,6 +662,9 @@ window.TRIP_DATA = {
         {
           name: 'Jardim Botânico (Viale delle Palme Imperiali)',
           shortName: 'Jardim Botânico',
+          style: 'Relax & natura',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: '2-3 ore',
           lat: -22.9675,
           lng: -43.2248,
@@ -615,6 +705,9 @@ window.TRIP_DATA = {
         {
           name: 'Parco Ibirapuera e Auditório di Oscar Niemeyer',
           shortName: 'Parco Ibirapuera',
+          style: 'Relax & cultura',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Mezza giornata',
           lat: -23.5874,
           lng: -46.6576,
@@ -628,6 +721,9 @@ window.TRIP_DATA = {
         {
           name: 'MASP · Museo d\'Arte di San Paolo',
           shortName: 'MASP',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: '2-3 ore',
           lat: -23.5614,
           lng: -46.6559,
@@ -641,6 +737,9 @@ window.TRIP_DATA = {
         {
           name: 'Vila Madalena e Beco do Batman',
           shortName: 'Beco do Batman',
+          style: 'Cultura & città',
+          styleTone: 'culture',
+          effort: 'Impegno basso',
           duration: 'Pomeriggio o aperitivo',
           lat: -23.5567,
           lng: -46.6865,
@@ -654,6 +753,9 @@ window.TRIP_DATA = {
         {
           name: 'Mercado Municipal di San Paolo',
           shortName: 'Mercado Municipal',
+          style: 'Gastronomia & città',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Pranzo / 2 ore',
           lat: -23.5419,
           lng: -46.6295,
@@ -667,6 +769,9 @@ window.TRIP_DATA = {
         {
           name: 'Avenida Paulista, Jardins e cene con gli amici',
           shortName: 'Avenida Paulista',
+          style: 'Relax & gastronomia',
+          styleTone: 'relax',
+          effort: 'Impegno basso',
           duration: 'Serate di chiusura viaggio',
           lat: -23.5665,
           lng: -46.6635,

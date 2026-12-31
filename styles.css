@@ -1674,11 +1674,44 @@ button, select, input {
   line-height: 1.25;
 }
 
+.attraction-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.attr-vibe {
+  font-weight: 700;
+}
+
+.attr-vibe.is-relax {
+  color: var(--sage);
+}
+
+.attr-vibe.is-adventure {
+  color: var(--accent);
+}
+
+.attr-vibe.is-culture {
+  color: var(--ochre);
+}
+
+.attr-effort {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.attr-meta-sep {
+  color: var(--border-strong);
+}
+
 .attraction-time {
   font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--accent);
-  margin-top: 2px;
+  color: var(--ink-muted);
 }
 
 .attraction-desc {
