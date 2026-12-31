@@ -51,9 +51,9 @@
     <section class="map-stage" id="map-stage" aria-label="Mappa interattiva sequenziale dell'itinerario">
       <div id="map" class="map-canvas"></div>
 
-      <!-- Active Stop Story Overlay -->
+      <!-- Active Stop Story Overlay (shown during itinerary focus / playback; hides automatically when exploring attractions on the zoomed map) -->
       <aside class="story-card" id="story-card" aria-live="polite" hidden>
-        <div class="story-photo-wrap" id="story-photo-wrap" role="button" tabindex="0" title="Espandi foto e attrazioni">
+        <div class="story-photo-wrap" id="story-photo-wrap" role="button" tabindex="0" title="Espandi attrazioni e zooma sulla mappa">
           <img id="story-img" class="story-photo" src="" alt="" loading="lazy" />
           <button type="button" class="icon-close-btn story-photo-close" id="story-close" aria-label="Chiudi scheda tappa">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -73,7 +73,7 @@
               <strong class="story-cost-val" id="story-cost-val">€1.110</strong>
             </div>
             <button type="button" class="story-expand-btn" id="story-expand-btn">
-              <span id="story-expand-label">Esplora foto e attrazioni (5)</span>
+              <span id="story-expand-label">Espandi attrazioni sulla mappa (5)</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
@@ -83,6 +83,12 @@
           <div class="story-progress-fill" id="story-progress-fill"></div>
         </div>
       </aside>
+
+      <!-- Floating Zoom Banner when Attraction Explorer is active -->
+      <div class="explorer-map-banner" id="explorer-map-banner" hidden>
+        <span id="explorer-map-label">Attrazioni · Lençóis Maranhenses</span>
+        <button type="button" class="banner-back-btn" id="banner-back-btn">Torna a tutta la mappa</button>
+      </div>
 
       <!-- Sequential Playback Control Bar -->
       <div class="playback-bar" role="toolbar" aria-label="Controlli sequenza tappe">
@@ -117,198 +123,206 @@
       </div>
     </section>
 
-    <!-- Right / Bottom: Itinerary Builder & Live Budget Panel -->
-    <section class="studio-panel" aria-label="Configuratore tappe e simulatore budget">
-      <!-- Live Budget Dashboard -->
-      <div class="budget-block">
-        <div class="budget-head">
-          <h2>Simulatore budget</h2>
-          <div class="segmented" role="radiogroup" aria-label="Visualizzazione prezzi">
-            <button type="button" class="seg-opt is-active" data-per="2" role="radio" aria-checked="true">Coppia (x2)</button>
-            <button type="button" class="seg-opt" data-per="1" role="radio" aria-checked="false">A testa (x1)</button>
-          </div>
-        </div>
-
-        <div class="price-compare">
-          <div class="price-col price-col-market">
-            <span class="price-kicker">Prenotazione diretta e operatori locali</span>
-            <div class="price-figure-row">
-              <strong class="price-main" id="price-market-mid">€15.550</strong>
-              <span class="price-delta" id="price-delta" hidden></span>
+    <!-- Right / Bottom: Itinerary Studio OR Side-by-Side Destination Attraction Explorer -->
+    <section class="studio-panel" id="studio-panel" aria-label="Configuratore tappe e simulatore budget">
+      <!-- Mode A: Main Budget & Itinerary Builder -->
+      <div class="studio-main-view" id="studio-main-view">
+        <!-- Live Budget Dashboard -->
+        <div class="budget-block">
+          <div class="budget-head">
+            <h2>Simulatore budget</h2>
+            <div class="segmented" role="radiogroup" aria-label="Visualizzazione prezzi">
+              <button type="button" class="seg-opt is-active" data-per="2" role="radio" aria-checked="true">Coppia (x2)</button>
+              <button type="button" class="seg-opt" data-per="1" role="radio" aria-checked="false">A testa (x1)</button>
             </div>
-            <span class="price-range" id="price-market-range">Forbice €12.720 - €18.390</span>
           </div>
 
-          <div class="price-col price-col-agency">
-            <span class="price-kicker">Stima agenzia / Tour Operator (Marina)</span>
-            <div class="price-figure-row">
-              <strong class="price-main price-main-muted" id="price-agency-mid">€20.510</strong>
+          <div class="price-compare">
+            <div class="price-col price-col-market">
+              <span class="price-kicker">Prenotazione diretta e operatori locali</span>
+              <div class="price-figure-row">
+                <strong class="price-main" id="price-market-mid">€15.550</strong>
+                <span class="price-delta" id="price-delta" hidden></span>
+              </div>
+              <span class="price-range" id="price-market-range">Forbice €12.720 - €18.390</span>
             </div>
-            <span class="price-range" id="price-agency-range">Forbice €16.610 - €24.410</span>
+
+            <div class="price-col price-col-agency">
+              <span class="price-kicker">Stima agenzia / Tour Operator (Marina)</span>
+              <div class="price-figure-row">
+                <strong class="price-main price-main-muted" id="price-agency-mid">€20.510</strong>
+              </div>
+              <span class="price-range" id="price-agency-range">Forbice €16.610 - €24.410</span>
+            </div>
+          </div>
+
+          <div class="savings-bar" id="savings-bar">
+            <span class="savings-text" id="savings-text">Risparmio stimato senza doppio ricarico Tour Operator: circa €4.960 (in due)</span>
+          </div>
+
+          <!-- Global Trip Options -->
+          <div class="options-grid">
+            <label class="opt-row">
+              <span class="opt-label">Pantanal</span>
+              <select id="opt-pantanal" class="opt-select">
+                <option value="jofre_shared">Porto Jofre giaguaro (barca condivisa)</option>
+                <option value="jofre_private">Porto Jofre giaguaro (barca privata)</option>
+                <option value="ecolodge">Eco-lodge Transpantaneira (classico)</option>
+              </select>
+            </label>
+
+            <label class="opt-row">
+              <span class="opt-label">San Paolo</span>
+              <select id="opt-sp" class="opt-select">
+                <option value="friends">Ospitati da amici (€0 hotel)</option>
+                <option value="hotel">Boutique hotel 4 stelle</option>
+              </select>
+            </label>
+
+            <label class="opt-row">
+              <span class="opt-label">Volo Europa</span>
+              <select id="opt-flight" class="opt-select">
+                <option value="economy">Economy con bagaglio</option>
+                <option value="premium">Premium Economy</option>
+              </select>
+            </label>
+
+            <label class="opt-row opt-row-check">
+              <input type="checkbox" id="opt-extras" checked />
+              <span class="opt-check-label">Includi pasti liberi e assicurazione top</span>
+            </label>
           </div>
         </div>
 
-        <div class="savings-bar" id="savings-bar">
-          <span class="savings-text" id="savings-text">Risparmio stimato senza doppio ricarico Tour Operator: circa €4.960 (in due)</span>
+        <!-- Preset Scenarios -->
+        <div class="presets-block">
+          <div class="section-row">
+            <h2>Scenari pronti</h2>
+            <button type="button" class="text-action-btn" id="btn-reset">Ripristina proposta Marina</button>
+          </div>
+          <div class="segmented segmented-wrap" id="preset-tabs" role="tablist" aria-label="Scenari itinerario">
+            <button type="button" class="seg-opt is-active" data-preset="marina" role="tab" aria-selected="true">Proposta Marina (7 tappe)</button>
+            <button type="button" class="seg-opt" data-preset="brazil_only" role="tab" aria-selected="false">Solo Brasile (5 tappe)</button>
+            <button type="button" class="seg-opt" data-preset="br_ar_light" role="tab" aria-selected="false">Brasile + Arg. (senza Pantanal)</button>
+            <button type="button" class="seg-opt" data-preset="brazil_essential" role="tab" aria-selected="false">Brasile essenziale (4 tappe)</button>
+          </div>
         </div>
 
-        <!-- Global Trip Options -->
-        <div class="options-grid">
-          <label class="opt-row">
-            <span class="opt-label">Pantanal</span>
-            <select id="opt-pantanal" class="opt-select">
-              <option value="jofre_shared">Porto Jofre giaguaro (barca condivisa)</option>
-              <option value="jofre_private">Porto Jofre giaguaro (barca privata)</option>
-              <option value="ecolodge">Eco-lodge Transpantaneira (classico)</option>
-            </select>
-          </label>
+        <!-- Sequential Reorderable Stops List -->
+        <div class="stops-block">
+          <div class="section-row">
+            <h2>Sequenza tappe</h2>
+            <span class="section-hint">Clicca "Espandi attrazioni" per foto e zoom mappa</span>
+          </div>
 
-          <label class="opt-row">
-            <span class="opt-label">San Paolo</span>
-            <select id="opt-sp" class="opt-select">
-              <option value="friends">Ospitati da amici (€0 hotel)</option>
-              <option value="hotel">Boutique hotel 4 stelle</option>
-            </select>
-          </label>
-
-          <label class="opt-row">
-            <span class="opt-label">Volo Europa</span>
-            <select id="opt-flight" class="opt-select">
-              <option value="economy">Economy con bagaglio</option>
-              <option value="premium">Premium Economy</option>
-            </select>
-          </label>
-
-          <label class="opt-row opt-row-check">
-            <input type="checkbox" id="opt-extras" checked />
-            <span class="opt-check-label">Includi pasti liberi e assicurazione top</span>
-          </label>
+          <ol class="stops-list" id="stops-list"></ol>
         </div>
+
+        <!-- Dynamic Logistical Insights -->
+        <div class="alerts-block" id="alerts-block">
+          <h2>Note logistiche in tempo reale</h2>
+          <ul class="alerts-list" id="alerts-list"></ul>
+        </div>
+
+        <!-- Detailed Cost Breakdown -->
+        <details class="breakdown-details" id="breakdown-details">
+          <summary class="breakdown-summary">
+            <span>Dettaglio completo delle voci di costo</span>
+            <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="breakdown-body">
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Voce</th>
+                  <th>Dettaglio</th>
+                  <th class="num-col">Mercato</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-tbody"></tbody>
+            </table>
+            <p class="breakdown-footnote">
+              Stime di mercato settembre 2027 basate su tariffe reali LATAM, Azul, TAP, SWISS, Aerolíneas Argentinas, lodge del Pantanal Nord e boutique hotel 4 stelle. La stima agenzia applica il margine cumulativo Tour Operator italiano più agenzia (+30% fino a +40% sui servizi a terra, +18% fino a +24% sui voli e quota gestione pratica €450-€750) in linea con la fascia €20.000-€25.000 emersa nella call con Marina.
+            </p>
+          </div>
+        </details>
+
+        <footer class="panel-footer">
+          <p>Elena &amp; Gigi · Matrimonio Sabato 28 agosto 2027 · Fotografie reali via Wikimedia Commons (CC)</p>
+        </footer>
       </div>
 
-      <!-- Preset Scenarios -->
-      <div class="presets-block">
-        <div class="section-row">
-          <h2>Scenari pronti</h2>
-          <button type="button" class="text-action-btn" id="btn-reset">Ripristina proposta Marina</button>
-        </div>
-        <div class="segmented segmented-wrap" id="preset-tabs" role="tablist" aria-label="Scenari itinerario">
-          <button type="button" class="seg-opt is-active" data-preset="marina" role="tab" aria-selected="true">Proposta Marina (7 tappe)</button>
-          <button type="button" class="seg-opt" data-preset="brazil_only" role="tab" aria-selected="false">Solo Brasile (5 tappe)</button>
-          <button type="button" class="seg-opt" data-preset="br_ar_light" role="tab" aria-selected="false">Brasile + Arg. (senza Pantanal)</button>
-          <button type="button" class="seg-opt" data-preset="brazil_essential" role="tab" aria-selected="false">Brasile essenziale (4 tappe)</button>
-        </div>
-      </div>
+      <!-- Mode B: Side-by-Side Destination Attraction Explorer (Map stays live & zoomed on left!) -->
+      <div class="explorer-view" id="explorer-view" hidden>
+        <div class="explorer-topbar">
+          <button type="button" class="explorer-back-btn" id="explorer-back-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Torna alle tappe</span>
+          </button>
 
-      <!-- Sequential Reorderable Stops List -->
-      <div class="stops-block">
-        <div class="section-row">
-          <h2>Sequenza tappe</h2>
-          <span class="section-hint">Clicca su una tappa per foto e attrazioni</span>
+          <div class="explorer-pager">
+            <button type="button" class="explorer-page-btn" id="explorer-prev" aria-label="Tappa precedente" title="Tappa precedente">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="explorer-page-pos" id="explorer-pos">1 / 7</span>
+            <button type="button" class="explorer-page-btn" id="explorer-next" aria-label="Tappa successiva" title="Tappa successiva">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
         </div>
 
-        <ol class="stops-list" id="stops-list"></ol>
-      </div>
-
-      <!-- Dynamic Logistical Insights -->
-      <div class="alerts-block" id="alerts-block">
-        <h2>Note logistiche in tempo reale</h2>
-        <ul class="alerts-list" id="alerts-list"></ul>
-      </div>
-
-      <!-- Detailed Cost Breakdown -->
-      <details class="breakdown-details" id="breakdown-details">
-        <summary class="breakdown-summary">
-          <span>Dettaglio completo delle voci di costo</span>
-          <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <div class="breakdown-body">
-          <table class="breakdown-table">
-            <thead>
-              <tr>
-                <th>Voce</th>
-                <th>Dettaglio</th>
-                <th class="num-col">Mercato</th>
-              </tr>
-            </thead>
-            <tbody id="breakdown-tbody"></tbody>
-          </table>
-          <p class="breakdown-footnote">
-            Stime di mercato settembre 2027 basate su tariffe reali LATAM, Azul, TAP, SWISS, Aerolíneas Argentinas, lodge del Pantanal Nord e boutique hotel 4 stelle. La stima agenzia applica il margine cumulativo Tour Operator italiano più agenzia (+30% fino a +40% sui servizi a terra, +18% fino a +24% sui voli e quota gestione pratica €450-€750) in linea con la fascia €20.000-€25.000 emersa nella call con Marina.
-          </p>
+        <div class="explorer-hero">
+          <img id="explorer-hero-img" class="explorer-hero-img" src="" alt="" />
+          <div class="explorer-hero-scrim" aria-hidden="true"></div>
+          <div class="explorer-hero-caption">
+            <span class="explorer-meta-top" id="explorer-meta-top">Tappa 1 di 7 · Brasile</span>
+            <h2 class="explorer-title" id="explorer-title">Lençóis Maranhenses</h2>
+            <p class="explorer-tagline" id="explorer-tagline"></p>
+          </div>
         </div>
-      </details>
 
-      <footer class="panel-footer">
-        <p>Elena &amp; Gigi · Matrimonio Sabato 28 agosto 2027 · Pianificatore privato basato sulla Call 2 con Marina</p>
-      </footer>
-    </section>
-  </main>
-
-  <!-- Expandable Destination Detail Modal (Photos + Curated Attractions) -->
-  <div class="detail-backdrop" id="detail-backdrop" hidden>
-    <div class="detail-sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-      <div class="detail-hero">
-        <img id="detail-img" class="detail-hero-img" src="" alt="" />
-        <div class="detail-hero-scrim" aria-hidden="true"></div>
-        <button type="button" class="detail-close-btn" id="detail-close" aria-label="Chiudi dettagli tappa">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <div class="detail-hero-caption">
-          <span class="detail-meta-top" id="detail-meta-top">Tappa 1 di 7 · Brasile</span>
-          <h2 class="detail-title" id="detail-title">Lençóis Maranhenses</h2>
-          <p class="detail-tagline" id="detail-tagline"></p>
-        </div>
-      </div>
-
-      <div class="detail-content">
-        <div class="detail-facts">
-          <div class="detail-fact">
+        <div class="explorer-facts">
+          <div class="explorer-fact">
             <span class="fact-label">Date stimate</span>
-            <strong class="fact-value" id="detail-dates">3 set · 6 set 2027</strong>
+            <strong class="fact-value" id="explorer-dates">3 set · 6 set 2027</strong>
           </div>
-          <div class="detail-fact">
+          <div class="explorer-fact">
             <span class="fact-label">Impatto tappa</span>
-            <strong class="fact-value fact-value-accent" id="detail-cost">€1.110 in due</strong>
+            <strong class="fact-value fact-value-accent" id="explorer-cost">€1.110 in due</strong>
           </div>
-          <div class="detail-fact">
+          <div class="explorer-fact">
             <span class="fact-label">Aeroporto</span>
-            <strong class="fact-value" id="detail-airport">São Luís (SLZ)</strong>
+            <strong class="fact-value" id="explorer-airport">São Luís (SLZ)</strong>
           </div>
         </div>
 
-        <p class="detail-leg-line" id="detail-leg"></p>
+        <p class="explorer-leg" id="explorer-leg"></p>
 
-        <div class="detail-section">
-          <h3>Cosa vedere e fare qui</h3>
-          <ol class="attractions-list" id="detail-attractions"></ol>
+        <div class="explorer-attractions-block">
+          <div class="section-row">
+            <h3>Attrazioni sulla mappa</h3>
+            <span class="section-hint">Clicca una foto per centrarla sulla mappa</span>
+          </div>
+          <ol class="attractions-grid" id="explorer-attractions"></ol>
         </div>
 
-        <div class="detail-notes-grid">
+        <div class="explorer-notes">
           <div class="detail-note-box">
             <strong>Dalla call con Marina</strong>
-            <p id="detail-marina"></p>
+            <p id="explorer-marina"></p>
           </div>
           <div class="detail-note-box detail-note-tip">
             <strong>Consiglio stagionale e voli</strong>
-            <p id="detail-tip"></p>
+            <p id="explorer-tip"></p>
           </div>
         </div>
-      </div>
 
-      <div class="detail-nav">
-        <button type="button" class="detail-nav-btn" id="detail-prev">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>Tappa precedente</span>
-        </button>
-        <span class="detail-nav-pos" id="detail-nav-pos">1 / 7</span>
-        <button type="button" class="detail-nav-btn" id="detail-next">
-          <span>Tappa successiva</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
+        <footer class="panel-footer">
+          <p>Fotografie reali da Wikimedia Commons (licenze Creative Commons) · Clicca un pin sulla mappa o una scheda per esplorare la zona.</p>
+        </footer>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <!-- Mobile Sticky Bottom Price Bar -->
   <div class="mobile-dock" id="mobile-dock" aria-live="polite">

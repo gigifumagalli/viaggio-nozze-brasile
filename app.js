@@ -1,5 +1,6 @@
 // ============================================================
-// Interactive Sequential Map (60fps Playback) & Live Budget Simulator
+// Interactive Sequential Map (60fps Playback), Zoomed Attraction
+// Explorer (Real Wikimedia Photos), and Live Budget Simulator
 // Elena & Gigi · Brasile & Argentina (Settembre 2027)
 // ============================================================
 
@@ -22,7 +23,8 @@
     flightClass: 'economy',
     includeExtras: true,
     focusedId: null,
-    detailId: null,
+    explorerId: null,
+    highlightedAttrIdx: -1,
     isPlaying: false,
     playIndex: -1,
     activePreset: 'marina',
@@ -36,6 +38,7 @@
   let svgActiveTrail = null;
   let markersMap = new Map();
   let legLabelsLayer = null;
+  let attractionMarkers = [];
   let planeMarker = null;
   let planeSvgEl = null;
 
@@ -50,6 +53,13 @@
   // DOM References
   const el = {
     mapStage: document.getElementById('map-stage'),
+    studioPanel: document.getElementById('studio-panel'),
+    studioMainView: document.getElementById('studio-main-view'),
+    explorerView: document.getElementById('explorer-view'),
+    explorerMapBanner: document.getElementById('explorer-map-banner'),
+    explorerMapLabel: document.getElementById('explorer-map-label'),
+    bannerBackBtn: document.getElementById('banner-back-btn'),
+
     hdrNights: document.getElementById('hdr-nights'),
     hdrFlights: document.getElementById('hdr-flights'),
     hdrMarketLabel: document.getElementById('hdr-market-label'),
@@ -74,23 +84,21 @@
     storyProgressTrack: document.getElementById('story-progress-track'),
     storyProgressFill: document.getElementById('story-progress-fill'),
 
-    detailBackdrop: document.getElementById('detail-backdrop'),
-    detailSheet: document.getElementById('detail-sheet'),
-    detailClose: document.getElementById('detail-close'),
-    detailImg: document.getElementById('detail-img'),
-    detailMetaTop: document.getElementById('detail-meta-top'),
-    detailTitle: document.getElementById('detail-title'),
-    detailTagline: document.getElementById('detail-tagline'),
-    detailDates: document.getElementById('detail-dates'),
-    detailCost: document.getElementById('detail-cost'),
-    detailAirport: document.getElementById('detail-airport'),
-    detailLeg: document.getElementById('detail-leg'),
-    detailAttractions: document.getElementById('detail-attractions'),
-    detailMarina: document.getElementById('detail-marina'),
-    detailTip: document.getElementById('detail-tip'),
-    detailPrev: document.getElementById('detail-prev'),
-    detailNext: document.getElementById('detail-next'),
-    detailNavPos: document.getElementById('detail-nav-pos'),
+    explorerBackBtn: document.getElementById('explorer-back-btn'),
+    explorerPrev: document.getElementById('explorer-prev'),
+    explorerNext: document.getElementById('explorer-next'),
+    explorerPos: document.getElementById('explorer-pos'),
+    explorerHeroImg: document.getElementById('explorer-hero-img'),
+    explorerMetaTop: document.getElementById('explorer-meta-top'),
+    explorerTitle: document.getElementById('explorer-title'),
+    explorerTagline: document.getElementById('explorer-tagline'),
+    explorerDates: document.getElementById('explorer-dates'),
+    explorerCost: document.getElementById('explorer-cost'),
+    explorerAirport: document.getElementById('explorer-airport'),
+    explorerLeg: document.getElementById('explorer-leg'),
+    explorerAttractions: document.getElementById('explorer-attractions'),
+    explorerMarina: document.getElementById('explorer-marina'),
+    explorerTip: document.getElementById('explorer-tip'),
 
     btnPrev: document.getElementById('btn-prev'),
     btnPlay: document.getElementById('btn-play'),
@@ -158,8 +166,9 @@
   }
 
   function setStoryVisible(visible) {
-    el.storyCard.hidden = !visible;
-    el.mapStage.classList.toggle('has-story', visible);
+    const actuallyShow = visible && !state.explorerId;
+    el.storyCard.hidden = !actuallyShow;
+    el.mapStage.classList.toggle('has-story', actuallyShow);
   }
 
   function easeInOutCubic(t) {
@@ -383,14 +392,14 @@
   }
 
   // ============================================================
-  // Leaflet Map + Curved SVG Route Overlay + 60fps Plane Engine
+  // Leaflet Map + Curved SVG Route Overlay + Attraction Pins
   // ============================================================
   function initMap() {
     map = L.map('map', {
       center: [-18.5, -53.5],
       zoom: 4,
       minZoom: 3,
-      maxZoom: 12,
+      maxZoom: 15,
       zoomControl: false,
       attributionControl: true
     });
@@ -488,9 +497,9 @@
     svgBaseGroup.innerHTML = '';
     legLabelsLayer.clearLayers();
 
-    if (trip.legs.length === 0) return;
+    // Hide inter-city flight arcs while zoomed into a single destination's local attractions
+    if (state.explorerId || trip.legs.length === 0) return;
 
-    // Give generous buffer around viewport so SVG never clips during smooth panTo glides
     const pad = 320;
     const topLeft = map.containerPointToLayerPoint([-pad, -pad]);
     const size = map.getSize();
@@ -552,6 +561,9 @@
     markersMap.forEach((m) => map.removeLayer(m));
     markersMap.clear();
 
+    // Hide main continent pins while inspecting local attractions of one stop
+    if (state.explorerId) return;
+
     const activeIndexMap = new Map();
     trip.activeIds.forEach((id, i) => activeIndexMap.set(id, i + 1));
 
@@ -595,6 +607,69 @@
 
       markersMap.set(id, marker);
     });
+  }
+
+  function clearAttractionMarkers() {
+    attractionMarkers.forEach((m) => map.removeLayer(m));
+    attractionMarkers = [];
+  }
+
+  function renderAttractionMarkers(stop) {
+    clearAttractionMarkers();
+    if (!stop || !stop.attractions) return;
+
+    // Compute average lng to choose left/right label placement automatically so nearby pins don't overlap
+    const avgLng = stop.attractions.reduce((acc, a) => acc + a.lng, 0) / stop.attractions.length;
+
+    stop.attractions.forEach((attr, idx) => {
+      const sideClass = attr.lng < avgLng ? 'label-left' : '';
+      const isHighlighted = state.highlightedAttrIdx === idx;
+      const icon = L.divIcon({
+        className: 'attr-marker-root',
+        html: `
+          <div class="attr-pin ${sideClass} ${isHighlighted ? 'is-highlighted' : ''}" data-attr-idx="${idx}">
+            <span class="attr-pin-bubble">${idx + 1}</span>
+            <span class="attr-pin-label">${attr.shortName || attr.name}</span>
+          </div>
+        `,
+        iconSize: [0, 0]
+      });
+
+      const m = L.marker([attr.lat, attr.lng], {
+        icon,
+        zIndexOffset: isHighlighted ? 700 : 350 + idx
+      }).addTo(map);
+
+      m.on('click', () => {
+        highlightAttraction(idx, true, true);
+      });
+
+      attractionMarkers.push(m);
+    });
+  }
+
+  function highlightAttraction(idx, panMap = true, scrollCard = false) {
+    state.highlightedAttrIdx = idx;
+    const stop = state.explorerId ? DATA.stops[state.explorerId] : null;
+    if (!stop || !stop.attractions[idx]) return;
+
+    document.querySelectorAll('.attr-pin').forEach((pin) => {
+      const match = parseInt(pin.dataset.attrIdx, 10) === idx;
+      pin.classList.toggle('is-highlighted', match);
+    });
+
+    document.querySelectorAll('.attraction-card').forEach((card) => {
+      const match = parseInt(card.dataset.attrIdx, 10) === idx;
+      card.classList.toggle('is-highlighted', match);
+      if (match && scrollCard) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    if (panMap) {
+      const attr = stop.attractions[idx];
+      map.panTo([attr.lat, attr.lng], { animate: true, duration: 0.55, easeLinearity: 0.25 });
+    }
   }
 
   function triggerPinRipple(id) {
@@ -680,7 +755,6 @@
     const from = DATA.stops[fromId];
     const to = DATA.stops[toId];
 
-    // Smoothly pan camera toward destination (offset slightly right on desktop to clear the top-left Story Card)
     const targetPt = map.project([to.lat, to.lng], map.getZoom());
     const offsetX = window.innerWidth > 980 ? -110 : 0;
     const offsetY = window.innerWidth > 980 ? -15 : -45;
@@ -693,7 +767,6 @@
       noMoveStart: false
     });
 
-    // Build progressive trail path once at current zoom (stays locked to overlayPane during panTo!)
     const geom = getArcGeometry(fromId, toId);
     const dStr = `M ${geom.p1.x} ${geom.p1.y} Q ${geom.ctrl.x} ${geom.ctrl.y} ${geom.p2.x} ${geom.p2.y}`;
     svgActiveTrail.setAttribute('d', dStr);
@@ -773,7 +846,7 @@
   }
 
   // ============================================================
-  // Sequential Focus, Playback & Destination Detail Modal
+  // Sequential Focus & Playback
   // ============================================================
   function populateStoryCard(id, trip) {
     const stop = DATA.stops[id];
@@ -799,7 +872,7 @@
     el.storyDesc.textContent = stop.getSummary(sched.nights);
     const sc = trip.stopCosts.get(id);
     el.storyCostVal.textContent = `${fmtEur(sc.mid * scale)} ${state.perDivisor === 1 ? 'a testa' : 'in due'}`;
-    el.storyExpandLabel.textContent = `Esplora foto e attrazioni (${stop.attractions.length})`;
+    el.storyExpandLabel.textContent = `Espandi attrazioni sulla mappa (${stop.attractions.length})`;
     setStoryVisible(true);
     el.pbProgressText.textContent = `Tappa ${stepPos + 1} di ${activeIds.length}`;
   }
@@ -808,6 +881,10 @@
     if (endFitTimer) {
       clearTimeout(endFitTimer);
       endFitTimer = null;
+    }
+
+    if (state.explorerId) {
+      closeExplorer(false);
     }
 
     const trip = lastTrip || computeTrip();
@@ -861,6 +938,11 @@
   }
 
   function stepSequence(delta) {
+    if (state.explorerId) {
+      stepExplorer(delta);
+      return;
+    }
+
     const trip = lastTrip || computeTrip();
     const ids = trip.activeIds;
     if (ids.length === 0) return;
@@ -878,7 +960,7 @@
 
   function startPlayback() {
     stopPlayback();
-    closeDetailModal();
+    if (state.explorerId) closeExplorer(false);
 
     const trip = lastTrip || computeTrip();
     const ids = trip.activeIds;
@@ -887,7 +969,6 @@
     state.isPlaying = true;
     updatePlaybackButtons();
 
-    // Lock into a steady smooth playback zoom ONCE (no zoom bouncing between legs!)
     const playZoom = window.innerWidth > 980 ? 5 : 4;
     let startIdx = state.focusedId ? ids.indexOf(state.focusedId) : -1;
     if (startIdx < 0 || startIdx >= ids.length - 1) startIdx = 0;
@@ -935,7 +1016,7 @@
           stopPlayback();
           endFitTimer = setTimeout(() => {
             endFitTimer = null;
-            if (!state.isPlaying && lastTrip) {
+            if (!state.isPlaying && !state.explorerId && lastTrip) {
               fitMapToActive(lastTrip, true);
             }
           }, 1200);
@@ -969,7 +1050,7 @@
     }
     clearPlaneAnimation();
     updatePlaybackButtons();
-    if (lastTrip) drawRouteArcs(lastTrip);
+    if (lastTrip && !state.explorerId) drawRouteArcs(lastTrip);
   }
 
   function updatePlaybackButtons() {
@@ -981,14 +1062,17 @@
   }
 
   // ============================================================
-  // Expandable Destination Detail Sheet (Photos & Attractions)
+  // Side-by-Side Destination Attraction Explorer + Map Zoom
   // ============================================================
-  function openDetailModal(id) {
+  function openExplorer(id) {
     const stop = DATA.stops[id];
     if (!stop) return;
     stopPlayback();
 
-    state.detailId = id;
+    state.explorerId = id;
+    state.focusedId = id;
+    state.highlightedAttrIdx = -1;
+
     const trip = lastTrip || computeTrip();
     const isEnabled = state.enabled.has(id);
     const activeIds = trip.activeIds;
@@ -997,45 +1081,58 @@
     const scale = displayScale();
     const unitLabel = state.perDivisor === 1 ? 'a testa' : 'in due';
 
-    el.detailImg.src = stop.image;
-    el.detailImg.alt = stop.imageAlt;
-    el.detailMetaTop.textContent = isEnabled
+    // Switch right panel to Explorer view (Map stays 100% live!)
+    el.studioMainView.hidden = true;
+    el.explorerView.hidden = false;
+    el.studioPanel.scrollTop = 0;
+
+    // Hide story card & legend; show zoom banner on map
+    setStoryVisible(false);
+    el.mapStage.classList.add('has-explorer');
+    el.explorerMapLabel.textContent = `${stop.attractions.length} attrazioni · ${stop.name}`;
+    el.explorerMapBanner.hidden = false;
+
+    // Populate Explorer panel
+    el.explorerHeroImg.src = stop.image;
+    el.explorerHeroImg.alt = stop.imageAlt;
+    el.explorerMetaTop.textContent = isEnabled
       ? `Tappa ${activePos + 1} di ${activeIds.length} · ${stop.country}`
       : `Tappa esclusa · ${stop.country}`;
-    el.detailTitle.textContent = stop.name;
-    el.detailTagline.textContent = stop.tagline;
+    el.explorerTitle.textContent = stop.name;
+    el.explorerTagline.textContent = stop.tagline;
 
-    el.detailDates.textContent = isEnabled && sched
-      ? `${formatDateIT(sched.start)} · ${formatDateIT(sched.end)} 2027 (${sched.nights} notti)`
+    el.explorerDates.textContent = isEnabled && sched
+      ? `${formatDateIT(sched.start)} · ${formatDateIT(sched.end)} (${sched.nights}n)`
       : `${state.nights[id]} notti consigliate`;
 
     const sc = trip.stopCosts.get(id);
-    el.detailCost.textContent = `${fmtEur(sc.mid * scale)} ${unitLabel}`;
-    el.detailAirport.textContent = `${stop.airportName} (${stop.airport})`;
+    el.explorerCost.textContent = `${fmtEur(sc.mid * scale)} ${unitLabel}`;
+    el.explorerAirport.textContent = `${stop.airportName} (${stop.airport})`;
 
     if (isEnabled) {
       const incomingLeg = trip.legs.find((l) => l.toId === id);
       if (incomingLeg) {
         const fromName = DATA.stops[incomingLeg.fromId].shortName;
-        el.detailLeg.textContent = `Collegamento da ${fromName} (${incomingLeg.fromCode} → ${incomingLeg.toCode}): ${incomingLeg.duration} (${incomingLeg.stopsLabel}) · volo stimato ${fmtEur(incomingLeg.mid * scale)} ${unitLabel}`;
+        el.explorerLeg.textContent = `Volo da ${fromName} (${incomingLeg.fromCode} → ${incomingLeg.toCode}): ${incomingLeg.duration} (${incomingLeg.stopsLabel}) · circa ${fmtEur(incomingLeg.mid * scale)} ${unitLabel}`;
       } else {
-        el.detailLeg.textContent = `Prima tappa dall'Europa: arrivo diretto o con 1 scalo via ${stop.airportName} (${stop.airport})`;
+        el.explorerLeg.textContent = `Prima tappa dall'Europa · arrivo via ${stop.airportName} (${stop.airport})`;
       }
-      el.detailLeg.hidden = false;
+      el.explorerLeg.hidden = false;
     } else {
-      el.detailLeg.hidden = true;
+      el.explorerLeg.hidden = true;
     }
 
-    el.detailAttractions.innerHTML = stop.attractions
+    el.explorerAttractions.innerHTML = stop.attractions
       .map(
         (attr, i) => `
-        <li class="attraction-item">
-          <span class="attraction-num">${i + 1}</span>
-          <div>
-            <div class="attraction-head">
-              <span class="attraction-name">${attr.name}</span>
-              <span class="attraction-time">${attr.duration}</span>
-            </div>
+        <li class="attraction-card" data-attr-idx="${i}" role="button" tabindex="0">
+          <div class="attraction-photo-box">
+            <img class="attraction-photo" src="${attr.image}" alt="${attr.name}" loading="lazy" />
+            <span class="attraction-num-badge">${i + 1}</span>
+          </div>
+          <div class="attraction-body">
+            <span class="attraction-name">${attr.name}</span>
+            <span class="attraction-time">${attr.duration}</span>
             <p class="attraction-desc">${attr.desc}</p>
           </div>
         </li>
@@ -1043,36 +1140,79 @@
       )
       .join('');
 
-    el.detailMarina.textContent = stop.marinaNote.replace(/^Nota Call Marina:\s*/i, '');
-    el.detailTip.textContent = stop.tip;
+    el.explorerAttractions.querySelectorAll('.attraction-card').forEach((card) => {
+      const idx = parseInt(card.dataset.attrIdx, 10);
+      card.addEventListener('click', () => {
+        highlightAttraction(idx, true, false);
+        if (window.innerWidth <= 980) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+      card.addEventListener('mouseenter', () => {
+        if (window.innerWidth > 980) highlightAttraction(idx, false, false);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          highlightAttraction(idx, true, false);
+        }
+      });
+    });
+
+    el.explorerMarina.textContent = stop.marinaNote.replace(/^Nota Call Marina:\s*/i, '');
+    el.explorerTip.textContent = stop.tip;
 
     const navList = isEnabled && activeIds.length > 0 ? activeIds : state.order;
     const navIdx = navList.indexOf(id);
-    el.detailNavPos.textContent = `${navIdx + 1} / ${navList.length}`;
+    el.explorerPos.textContent = `${navIdx + 1} / ${navList.length}`;
+    el.pbProgressText.textContent = `${stop.shortName} · ${stop.attractions.length} attrazioni`;
 
-    el.detailBackdrop.hidden = false;
-    document.body.style.overflow = 'hidden';
+    // Clear inter-city markers/arcs and drop the 5 numbered attraction pins on the map!
+    renderMapMarkers(trip);
+    drawRouteArcs(trip);
+    renderAttractionMarkers(stop);
 
-    if (isEnabled) {
-      focusStop(id, true);
+    // Smoothly zoom the map right onto the bounding box of all 5 attractions!
+    const attrCoords = stop.attractions.map((a) => [a.lat, a.lng]);
+    map.flyToBounds(attrCoords, {
+      paddingTopLeft: [90, 76],
+      paddingBottomRight: [90, 92],
+      maxZoom: 12,
+      duration: 0.95
+    });
+  }
+
+  function closeExplorer(restoreMapFit = true) {
+    if (!state.explorerId) return;
+    state.explorerId = null;
+    state.highlightedAttrIdx = -1;
+
+    el.explorerView.hidden = true;
+    el.studioMainView.hidden = false;
+    el.explorerMapBanner.hidden = true;
+    el.mapStage.classList.remove('has-explorer');
+
+    clearAttractionMarkers();
+    if (lastTrip) {
+      renderMapMarkers(lastTrip);
+      drawRouteArcs(lastTrip);
+      el.pbProgressText.textContent = `${lastTrip.activeIds.length} ${lastTrip.activeIds.length === 1 ? 'tappa attiva' : 'tappe attive'}`;
+      if (restoreMapFit) {
+        state.focusedId = null;
+        setStoryVisible(false);
+        fitMapToActive(lastTrip, true);
+      }
     }
   }
 
-  function closeDetailModal() {
-    if (!state.detailId && el.detailBackdrop.hidden) return;
-    state.detailId = null;
-    el.detailBackdrop.hidden = true;
-    document.body.style.overflow = '';
-  }
-
-  function stepDetailModal(delta) {
-    if (!state.detailId) return;
+  function stepExplorer(delta) {
+    if (!state.explorerId) return;
     const trip = lastTrip || computeTrip();
-    const navList = state.enabled.has(state.detailId) && trip.activeIds.length > 0 ? trip.activeIds : state.order;
-    const idx = navList.indexOf(state.detailId);
+    const navList = state.enabled.has(state.explorerId) && trip.activeIds.length > 0 ? trip.activeIds : state.order;
+    const idx = navList.indexOf(state.explorerId);
     if (idx === -1) return;
     const nextIdx = (idx + delta + navList.length) % navList.length;
-    openDetailModal(navList[nextIdx]);
+    openExplorer(navList[nextIdx]);
   }
 
   // ============================================================
@@ -1092,7 +1232,7 @@
     }
     state.activePreset = null;
     renderAll(true);
-    if (state.focusedId && state.enabled.has(state.focusedId)) {
+    if (state.focusedId && state.enabled.has(state.focusedId) && !state.explorerId) {
       focusStop(state.focusedId, false);
     }
   }
@@ -1104,7 +1244,7 @@
     state.nights[id] = next;
     state.activePreset = null;
     renderAll(true);
-    if (state.focusedId && state.enabled.has(state.focusedId)) {
+    if (state.focusedId && state.enabled.has(state.focusedId) && !state.explorerId) {
       focusStop(state.focusedId, false);
     }
   }
@@ -1119,7 +1259,7 @@
     state.order = copy;
     state.activePreset = null;
     renderAll(true);
-    if (state.focusedId && state.enabled.has(state.focusedId)) {
+    if (state.focusedId && state.enabled.has(state.focusedId) && !state.explorerId) {
       focusStop(state.focusedId, false);
     }
   }
@@ -1138,7 +1278,7 @@
     state.order = copy;
     state.activePreset = null;
     renderAll(true);
-    if (state.focusedId && state.enabled.has(state.focusedId)) {
+    if (state.focusedId && state.enabled.has(state.focusedId) && !state.explorerId) {
       focusStop(state.focusedId, false);
     }
   }
@@ -1147,6 +1287,7 @@
     const p = DATA.presets[presetKey];
     if (!p) return;
     stopPlayback();
+    if (state.explorerId) closeExplorer(false);
     state.order = [...p.order];
     state.enabled = new Set(p.enabled);
     Object.assign(state.nights, p.nights);
@@ -1216,12 +1357,12 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>
           </div>
 
-          <div class="stop-thumb-wrap" role="button" tabindex="0" title="Apri foto e attrazioni di ${stop.name}">
+          <div class="stop-thumb-wrap" role="button" tabindex="0" title="Espandi attrazioni di ${stop.name} sulla mappa">
             <img class="stop-thumb" src="${stop.image}" alt="${stop.imageAlt}" loading="lazy" />
             <span class="stop-order-badge">${isEnabled ? activePos : '×'}</span>
           </div>
 
-          <div class="stop-info" role="button" tabindex="0" title="Apri foto, attrazioni e posizione sulla mappa">
+          <div class="stop-info" role="button" tabindex="0" title="Mostra sulla mappa">
             <div class="stop-name-line">
               <span class="stop-name">${stop.name}</span>
               <span class="stop-country">${stop.country}</span>
@@ -1252,19 +1393,19 @@
           </div>
         </div>
         <div class="stop-cost-strip">
-          <button type="button" class="stop-detail-link" data-act="detail">Foto e attrazioni (${stop.attractions.length})</button>
+          <button type="button" class="stop-detail-link" data-act="detail">Espandi attrazioni e foto (${stop.attractions.length})</button>
           <span class="stop-cost-amount">${costText}</span>
         </div>
       `;
 
-      const openOrFocus = () => openDetailModal(id);
+      const openExp = () => openExplorer(id);
 
       const thumbEl = li.querySelector('.stop-thumb-wrap');
-      thumbEl.addEventListener('click', openOrFocus);
+      thumbEl.addEventListener('click', openExp);
       thumbEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openOrFocus();
+          openExp();
         }
       });
 
@@ -1274,7 +1415,7 @@
           stopPlayback();
           focusStop(id, true);
         } else {
-          openDetailModal(id);
+          openExp();
         }
       });
       infoEl.addEventListener('keydown', (e) => {
@@ -1284,12 +1425,12 @@
             stopPlayback();
             focusStop(id, true);
           } else {
-            openDetailModal(id);
+            openExp();
           }
         }
       });
 
-      li.querySelector('[data-act="detail"]').addEventListener('click', openOrFocus);
+      li.querySelector('[data-act="detail"]').addEventListener('click', openExp);
 
       li.querySelector('input[type="checkbox"]').addEventListener('change', (e) => {
         toggleStop(id, e.target.checked);
@@ -1508,7 +1649,7 @@
     }
     state.prevMarketMid = marketMidRounded;
 
-    if (!state.focusedId) {
+    if (!state.focusedId && !state.explorerId) {
       el.pbProgressText.textContent = `${trip.activeIds.length} ${trip.activeIds.length === 1 ? 'tappa attiva' : 'tappe attive'}`;
     }
 
@@ -1547,7 +1688,7 @@
           b.setAttribute('aria-checked', active ? 'true' : 'false');
         });
         renderAll(false);
-        if (state.focusedId && state.enabled.has(state.focusedId)) {
+        if (state.focusedId && state.enabled.has(state.focusedId) && !state.explorerId) {
           focusStop(state.focusedId, false);
         }
       });
@@ -1556,13 +1697,13 @@
     el.optPantanal.addEventListener('change', (e) => {
       state.pantanalTier = e.target.value;
       renderAll(true);
-      if (state.focusedId === 'pantanal') focusStop('pantanal', false);
+      if (state.focusedId === 'pantanal' && !state.explorerId) focusStop('pantanal', false);
     });
 
     el.optSp.addEventListener('change', (e) => {
       state.spMode = e.target.value;
       renderAll(true);
-      if (state.focusedId === 'sao_paulo') focusStop('sao_paulo', false);
+      if (state.focusedId === 'sao_paulo' && !state.explorerId) focusStop('sao_paulo', false);
     });
 
     el.optFlight.addEventListener('change', (e) => {
@@ -1614,6 +1755,10 @@
 
     el.btnFit.addEventListener('click', () => {
       stopPlayback();
+      if (state.explorerId) {
+        closeExplorer(true);
+        return;
+      }
       state.focusedId = null;
       setStoryVisible(false);
       renderAll(false);
@@ -1629,27 +1774,25 @@
     });
 
     el.storyExpandBtn.addEventListener('click', () => {
-      if (state.focusedId) openDetailModal(state.focusedId);
+      if (state.focusedId) openExplorer(state.focusedId);
     });
 
     el.storyPhotoWrap.addEventListener('click', () => {
-      if (state.focusedId) openDetailModal(state.focusedId);
+      if (state.focusedId) openExplorer(state.focusedId);
     });
 
     el.storyPhotoWrap.addEventListener('keydown', (e) => {
       if ((e.key === 'Enter' || e.key === ' ') && state.focusedId) {
         e.preventDefault();
-        openDetailModal(state.focusedId);
+        openExplorer(state.focusedId);
       }
     });
 
-    // Detail Modal controls
-    el.detailClose.addEventListener('click', closeDetailModal);
-    el.detailBackdrop.addEventListener('click', (e) => {
-      if (e.target === el.detailBackdrop) closeDetailModal();
-    });
-    el.detailPrev.addEventListener('click', () => stepDetailModal(-1));
-    el.detailNext.addEventListener('click', () => stepDetailModal(1));
+    // Side-by-side Explorer navigation
+    el.explorerBackBtn.addEventListener('click', () => closeExplorer(true));
+    el.bannerBackBtn.addEventListener('click', () => closeExplorer(true));
+    el.explorerPrev.addEventListener('click', () => stepExplorer(-1));
+    el.explorerNext.addEventListener('click', () => stepExplorer(1));
 
     el.btnShare.addEventListener('click', async () => {
       const shareUrl = buildShareURL();
@@ -1671,17 +1814,6 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (state.detailId) {
-        if (e.key === 'Escape') {
-          closeDetailModal();
-        } else if (e.key === 'ArrowRight') {
-          stepDetailModal(1);
-        } else if (e.key === 'ArrowLeft') {
-          stepDetailModal(-1);
-        }
-        return;
-      }
-
       const activeEl = document.activeElement;
       if (
         activeEl &&
@@ -1690,6 +1822,18 @@
       ) {
         return;
       }
+
+      if (state.explorerId) {
+        if (e.key === 'Escape') {
+          closeExplorer(true);
+        } else if (e.key === 'ArrowRight') {
+          stepExplorer(1);
+        } else if (e.key === 'ArrowLeft') {
+          stepExplorer(-1);
+        }
+        return;
+      }
+
       if (e.key === 'ArrowRight') {
         stopPlayback();
         stepSequence(1);
