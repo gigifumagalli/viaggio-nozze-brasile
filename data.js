@@ -37,8 +37,8 @@ window.TRIP_DATA = {
       defaultNights: 3,
       minNights: 3,
       maxNights: 5,
-      hotelPerNight: [150, 220],
-      activitiesFixed: [420, 680],
+      hotelPerNight: [82, 145],
+      activitiesFixed: [300, 500],
       agencyMarkupLand: 0.40,
       getSummary: (n) => `1 notte a São Luís più ${n - 1} notti a Barreirinhas o Santo Amaro con escursioni in 4x4 tra dune e lagune. Jericoacoara esclusa come suggerito in call.`,
       marinaNote: 'Nota Call Marina: la cita come tappa cara per i 4x4, ma sul posto i tour condivisi costano 20-30 euro a persona e il transfer privato circa 180-220 euro a tratta.',
@@ -146,19 +146,19 @@ window.TRIP_DATA = {
       maxNights: 4,
       tiers: {
         jofre_shared: {
-          label: 'Porto Jofre giaguaro (barca condivisa)',
-          perNight: [1150, 1450],
-          fixedTransfer: [750, 1050]
+          label: 'Porto Jofre giaguaro · barca condivisa (Jaguar Eco Lodge)',
+          perNight: [1020, 1140],
+          fixedTransfer: [530, 550] // incl. tassa ambientale $92 pp (~€174)
         },
         jofre_private: {
-          label: 'Porto Jofre giaguaro (barca privata)',
-          perNight: [1650, 2050],
-          fixedTransfer: [950, 1300]
+          label: 'Porto Jofre giaguaro · barca privata (Jaguar Eco Lodge)',
+          perNight: [1570, 1660],
+          fixedTransfer: [560, 600] // incl. tassa ambientale $92 pp (~€174)
         },
         ecolodge: {
-          label: 'Eco-lodge Transpantaneira (classico)',
-          perNight: [500, 720],
-          fixedTransfer: [380, 560]
+          label: 'Araras Eco Lodge · Transpantaneira (alta stagione)',
+          perNight: [1200, 1270],
+          fixedTransfer: [475, 515] // listino 2.067 USD pp + 92 USD tassa (~€4.075)
         }
       },
       agencyMarkupLand: 0.35,
@@ -267,8 +267,8 @@ window.TRIP_DATA = {
       defaultNights: 2,
       minNights: 2,
       maxNights: 3,
-      hotelPerNight: [170, 260],
-      activitiesFixed: [240, 420],
+      hotelPerNight: [76, 123],
+      activitiesFixed: [346, 360],
       agencyMarkupLand: 0.36,
       getSummary: (n) => `${n} notti per visitare con calma sia il lato brasiliano panoramico sia il lato argentino con la Garganta del Diablo e le passerelle.`,
       marinaNote: 'Nota Call Marina: tappa breve e semplicissima da gestire in autonomia senza pacchetti intermediati.',
@@ -374,8 +374,8 @@ window.TRIP_DATA = {
       defaultNights: 4,
       minNights: 3,
       maxNights: 6,
-      hotelPerNight: [130, 210],
-      activitiesFixed: [260, 420],
+      hotelPerNight: [167, 234],
+      activitiesFixed: [200, 390],
       agencyMarkupLand: 0.36,
       getSummary: (n) => `${n} notti in road trip con auto a noleggio tra Salta, Quebrada de Humahuaca (Montagne dei Sette Colori, Purmamarca) e i vigneti di Cafayate.`,
       marinaNote: 'Nota Call Marina: avete confermato che guidare qui vi piace; in autonomia è la tappa col miglior rapporto qualità/prezzo.',
@@ -481,8 +481,8 @@ window.TRIP_DATA = {
       defaultNights: 3,
       minNights: 2,
       maxNights: 4,
-      hotelPerNight: [145, 225],
-      activitiesFixed: [160, 300],
+      hotelPerNight: [156, 301],
+      activitiesFixed: [264, 377],
       agencyMarkupLand: 0.34,
       getSummary: (n) => `${n} notti tra Palermo, Recoleta e San Telmo, librerie storiche, parrillas e una serata tango, in piena libertà senza guida.`,
       marinaNote: 'Nota Call Marina: conferma che si visita in autonomia; tramite Tour Operator si paga solo un ricarico extra sugli hotel.',
@@ -588,8 +588,8 @@ window.TRIP_DATA = {
       defaultNights: 3,
       minNights: 2,
       maxNights: 5,
-      hotelPerNight: [185, 280],
-      activitiesFixed: [190, 320],
+      hotelPerNight: [174, 280],
+      activitiesFixed: [116, 150],
       agencyMarkupLand: 0.35,
       getSummary: (n) => `${n} notti tra Ipanema, Santa Teresa, Cristo Redentore e Pan di Zucchero al tramonto, organizzate in totale libertà.`,
       marinaNote: 'Nota Call Marina: tappa individuale ideale da prenotare scegliendo direttamente un boutique hotel a Ipanema o Santa Teresa.',
@@ -695,7 +695,7 @@ window.TRIP_DATA = {
       defaultNights: 2,
       minNights: 1,
       maxNights: 4,
-      hotelPerNight: [160, 240],
+      hotelPerNight: [113, 297],
       activitiesFixed: [60, 120],
       agencyMarkupLand: 0.30,
       getSummary: (n) => `${n} notti dedicate agli amici di famiglia e all'amica della sorella, con volo diretto verso Zurigo o Milano.`,
@@ -818,28 +818,29 @@ window.TRIP_DATA = {
 window.getFlightLegInfo = function(fromId, toId) {
   const pair = [fromId, toId].sort().join('__');
 
+  // Live-calibrated South America flight matrix (COUPLE x2, EUR, incl. 2 checked bags 23 kg)
   const routes = {
-    'rio__sao_paulo':          { min: 130, max: 210, duration: '1h 05m', stopsLabel: 'ponte aereo diretto', type: 'shuttle' },
-    'buenos_aires__salta':     { min: 190, max: 310, duration: '2h 15m', stopsLabel: 'diretto',             type: 'flight' },
-    'buenos_aires__iguazu':    { min: 170, max: 280, duration: '1h 55m', stopsLabel: 'diretto lato AR',     type: 'flight' },
-    'iguazu__salta':           { min: 210, max: 340, duration: '2h 05m', stopsLabel: 'diretto lato AR',     type: 'flight' },
-    'iguazu__rio':             { min: 200, max: 320, duration: '2h 10m', stopsLabel: 'diretto',             type: 'flight' },
-    'iguazu__sao_paulo':       { min: 170, max: 270, duration: '1h 45m', stopsLabel: 'diretto',             type: 'flight' },
-    'buenos_aires__rio':       { min: 320, max: 480, duration: '3h 10m', stopsLabel: 'diretto',             type: 'flight' },
-    'buenos_aires__sao_paulo': { min: 290, max: 440, duration: '2h 50m', stopsLabel: 'diretto',             type: 'flight' },
-    'pantanal__sao_paulo':     { min: 210, max: 330, duration: '2h 15m', stopsLabel: 'diretto',             type: 'flight' },
-    'pantanal__rio':           { min: 260, max: 400, duration: '3h 30m', stopsLabel: '1 scalo',             type: 'flight' },
-    'lencois__sao_paulo':      { min: 260, max: 410, duration: '3h 25m', stopsLabel: 'diretto o 1 scalo',   type: 'flight' },
-    'lencois__rio':            { min: 280, max: 430, duration: '3h 35m', stopsLabel: '1 scalo',             type: 'flight' },
-    'lencois__pantanal':       { min: 320, max: 490, duration: '5h 10m', stopsLabel: '1 scalo',             type: 'flight' },
-    'iguazu__pantanal':        { min: 330, max: 510, duration: '5h 00m', stopsLabel: '1 scalo',             type: 'flight' },
-    'iguazu__lencois':         { min: 340, max: 520, duration: '5h 40m', stopsLabel: '1 scalo',             type: 'flight' },
-    'buenos_aires__pantanal':  { min: 440, max: 640, duration: '6h 15m', stopsLabel: '1 scalo via GRU',     type: 'flight' },
-    'buenos_aires__lencois':   { min: 460, max: 680, duration: '7h 00m', stopsLabel: '1 scalo via GRU',     type: 'flight' },
-    'pantanal__salta':         { min: 480, max: 700, duration: '7h 30m', stopsLabel: 'multi-scalo',         type: 'flight' },
-    'lencois__salta':          { min: 520, max: 740, duration: '8h 30m', stopsLabel: 'multi-scalo',         type: 'flight' },
-    'rio__salta':              { min: 420, max: 620, duration: '6h 00m', stopsLabel: '1 scalo via AEP/GRU', type: 'flight' },
-    'salta__sao_paulo':        { min: 390, max: 580, duration: '5h 30m', stopsLabel: '1 scalo via AEP',     type: 'flight' }
+    'rio__sao_paulo':          { min: 200, max: 300, duration: '1h 05m', stopsLabel: 'ponte aereo diretto', type: 'shuttle' },
+    'buenos_aires__salta':     { min: 290, max: 360, duration: '2h 15m', stopsLabel: 'diretto',             type: 'flight' },
+    'buenos_aires__iguazu':    { min: 230, max: 340, duration: '1h 55m', stopsLabel: 'diretto lato AR',     type: 'flight' },
+    'iguazu__salta':           { min: 285, max: 555, duration: '2h 05m', stopsLabel: 'via IGR o scalo',     type: 'flight' },
+    'iguazu__rio':             { min: 260, max: 390, duration: '2h 10m', stopsLabel: 'diretto',             type: 'flight' },
+    'iguazu__sao_paulo':       { min: 230, max: 340, duration: '1h 45m', stopsLabel: 'diretto',             type: 'flight' },
+    'buenos_aires__rio':       { min: 600, max: 695, duration: '3h 10m', stopsLabel: '1 scalo (rari diretti)', type: 'flight' },
+    'buenos_aires__sao_paulo': { min: 380, max: 520, duration: '2h 50m', stopsLabel: 'diretto',             type: 'flight' },
+    'pantanal__sao_paulo':     { min: 270, max: 400, duration: '2h 15m', stopsLabel: 'diretto',             type: 'flight' },
+    'pantanal__rio':           { min: 320, max: 470, duration: '3h 30m', stopsLabel: '1 scalo',             type: 'flight' },
+    'lencois__sao_paulo':      { min: 320, max: 470, duration: '3h 25m', stopsLabel: 'diretto o 1 scalo',   type: 'flight' },
+    'lencois__rio':            { min: 340, max: 500, duration: '3h 35m', stopsLabel: '1 scalo',             type: 'flight' },
+    'lencois__pantanal':       { min: 420, max: 545, duration: '5h 10m', stopsLabel: '1 scalo (+notte CGB)', type: 'flight' },
+    'iguazu__pantanal':        { min: 315, max: 415, duration: '5h 00m', stopsLabel: '1 scalo via GRU/BSB', type: 'flight' },
+    'iguazu__lencois':         { min: 390, max: 560, duration: '5h 40m', stopsLabel: '1 scalo',             type: 'flight' },
+    'buenos_aires__pantanal':  { min: 520, max: 710, duration: '6h 15m', stopsLabel: '1 scalo via GRU',     type: 'flight' },
+    'buenos_aires__lencois':   { min: 540, max: 740, duration: '7h 00m', stopsLabel: '1 scalo via GRU',     type: 'flight' },
+    'pantanal__salta':         { min: 540, max: 760, duration: '7h 30m', stopsLabel: 'multi-scalo',         type: 'flight' },
+    'lencois__salta':          { min: 580, max: 800, duration: '8h 30m', stopsLabel: 'multi-scalo',         type: 'flight' },
+    'rio__salta':              { min: 480, max: 670, duration: '6h 00m', stopsLabel: '1 scalo via AEP/GRU', type: 'flight' },
+    'salta__sao_paulo':        { min: 450, max: 640, duration: '5h 30m', stopsLabel: '1 scalo via AEP',     type: 'flight' }
   };
 
   if (routes[pair]) return routes[pair];

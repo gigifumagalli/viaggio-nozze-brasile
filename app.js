@@ -220,8 +220,9 @@
     });
 
     const majorHubs = new Set(['sao_paulo', 'rio', 'buenos_aires']);
-    let intlMin = state.flightClass === 'premium' ? 3700 : 2100;
-    let intlMax = state.flightClass === 'premium' ? 4900 : 2850;
+    // Live-calibrated Europe <-> South America Economy (TAP / SWISS+LATAM) & Premium Economy (+€1.786-€1.864 x2)
+    let intlMin = state.flightClass === 'premium' ? 4040 : 2250;
+    let intlMax = state.flightClass === 'premium' ? 4470 : 2610;
     let intlNote = 'Zurigo/Milano A/R multi-city';
 
     if (activeIds.length === 0) {
@@ -231,17 +232,15 @@
     } else {
       const first = activeIds[0];
       const last = activeIds[activeIds.length - 1];
-      if (!majorHubs.has(first)) {
-        intlMin += 170;
-        intlMax += 260;
+      if (!majorHubs.has(first) && first !== 'lencois') {
+        intlMin += 150;
+        intlMax += 240;
       }
       if (!majorHubs.has(last)) {
-        intlMin += 170;
-        intlMax += 260;
+        intlMin += 150;
+        intlMax += 240;
       }
       if (first === 'sao_paulo' || last === 'sao_paulo') {
-        intlMin -= 100;
-        intlMax -= 140;
         intlNote = `Hub diretto San Paolo (GRU) · ${DATA.stops[first].airport} / ${DATA.stops[last].airport}`;
       } else {
         intlNote = `Multi-city Europa · ${DATA.stops[first].airport} / ${DATA.stops[last].airport}`;
@@ -285,36 +284,47 @@
       }
     });
 
+    // Technical overnight at Cuiabá if arriving to Pantanal from Lençóis (lodge transfer departs 13:20)
+    const needsCuiabaTechNight = legs.some((l) => l.fromId === 'lencois' && l.toId === 'pantanal');
+    const cuiabaTechMin = needsCuiabaTechNight ? 76 : 0;
+    const cuiabaTechMax = needsCuiabaTechNight ? 112 : 0;
+
+    // Insurance (medico top + annullamento on €10-13k trip: €394-€649) + city meals/taxi/IOF Brasile 3.5%
     let nonFullBoardNights = 0;
     activeIds.forEach((id) => {
       if (id !== 'pantanal') nonFullBoardNights += state.nights[id];
     });
-    const mealsMin = state.includeExtras && activeIds.length > 0 ? nonFullBoardNights * 55 : 0;
-    const mealsMax = state.includeExtras && activeIds.length > 0 ? nonFullBoardNights * 85 : 0;
-    const insuranceMin = state.includeExtras && activeIds.length > 0 ? 280 : 0;
-    const insuranceMax = state.includeExtras && activeIds.length > 0 ? 440 : 0;
+    const mealsMin = state.includeExtras && activeIds.length > 0 ? nonFullBoardNights * 55 + 200 : 0;
+    const mealsMax = state.includeExtras && activeIds.length > 0 ? nonFullBoardNights * 80 + 400 : 0;
+    const insuranceMin = activeIds.length > 0 ? (state.includeExtras ? 394 : 120) : 0;
+    const insuranceMax = activeIds.length > 0 ? (state.includeExtras ? 649 : 160) : 0;
 
-    const marketMin = intlMin + internalFlightsMin + landMin + mealsMin + insuranceMin;
-    const marketMax = intlMax + internalFlightsMax + landMax + mealsMax + insuranceMax;
+    const bookableMin = intlMin + internalFlightsMin + landMin + cuiabaTechMin + insuranceMin;
+    const bookableMax = intlMax + internalFlightsMax + landMax + cuiabaTechMax + insuranceMax;
+
+    const marketMin = bookableMin + mealsMin;
+    const marketMax = bookableMax + mealsMax;
     const marketMid = (marketMin + marketMax) / 2;
 
-    const agencyFlightsMin = (intlMin + internalFlightsMin) * 1.18;
-    const agencyFlightsMax = (intlMax + internalFlightsMax) * 1.24;
-    const agencyFee = activeIds.length > 0 ? 450 : 0;
-    const agencyMin = agencyFlightsMin + agencyLandMin + mealsMin + insuranceMin + agencyFee;
-    const agencyMax = agencyFlightsMax + agencyLandMax + mealsMax + insuranceMax + agencyFee + 300;
+    // Agency / Italian Tour Operator multiplier (1.35x - 1.60x on bookable net cost, verified live vs Evaneos/GoWorld/CartOrange)
+    const agencyMin = bookableMin * 1.35 + mealsMin;
+    const agencyMax = bookableMax * 1.56 + mealsMax;
     const agencyMid = (agencyMin + agencyMax) / 2;
 
     return {
       activeIds,
       schedule,
       legs,
-      totalNights,
+      needsCuiabaTechNight,
+      cuiabaTech: { min: cuiabaTechMin, max: cuiabaTechMax },
+      totalNights: totalNights + (needsCuiabaTechNight ? 1 : 0),
       departure,
-      returnDate: activeIds.length > 0 ? addDays(cursor, 1) : departure,
+      returnDate: activeIds.length > 0 ? addDays(cursor, 1 + (needsCuiabaTechNight ? 1 : 0)) : departure,
       intl: { min: intlMin, max: intlMax, mid: (intlMin + intlMax) / 2, note: intlNote },
       internalFlights: { min: internalFlightsMin, max: internalFlightsMax, mid: (internalFlightsMin + internalFlightsMax) / 2 },
       stopCosts,
+      insurance: { min: insuranceMin, max: insuranceMax },
+      meals: { min: mealsMin, max: mealsMax },
       extras: { min: mealsMin + insuranceMin, max: mealsMax + insuranceMax, mid: (mealsMin + insuranceMin + mealsMax + insuranceMax) / 2 },
       market: { min: marketMin, max: marketMax, mid: marketMid },
       agency: { min: agencyMin, max: agencyMax, mid: agencyMid }
@@ -1543,10 +1553,24 @@
         }
       }
 
+      if (trip.needsCuiabaTechNight) {
+        alerts.push({
+          good: false,
+          html: '<strong>Notte tecnica a Cuiabá (+1 notte, €76-€112):</strong> il transfer dei lodge del Pantanal parte alle 13:20 e i voli comodi da São Luís arrivano la sera prima. Già conteggiata nel totale.'
+        });
+      }
+
       if (state.enabled.has('pantanal') && state.pantanalTier !== 'ecolodge' && state.nights.pantanal < 3) {
         alerts.push({
           good: false,
-          html: '<strong>Pantanal a Porto Jofre con solo 2 notti:</strong> da Cuiabá servono 5-6 ore di sterrato a tratta. Portatelo a 3 notti oppure scegliete l\'eco-lodge classico più vicino.'
+          html: '<strong>Pantanal a Porto Jofre con solo 2 notti:</strong> da Cuiabá servono 5-6 ore di sterrato a tratta. Portatelo a 3 notti per avere 2 giornate piene di safari fluviale.'
+        });
+      }
+
+      if (state.enabled.has('pantanal') || state.enabled.has('lencois')) {
+        alerts.push({
+          good: true,
+          html: '<strong>Salute e tasse locali:</strong> vaccino febbre gialla consigliato almeno 10 giorni prima per Pantanal e Lençóis. Tassa ambientale Pantanal ($92/persona) già inclusa nella stima.'
         });
       }
 
@@ -1601,11 +1625,25 @@
         });
       });
 
+      if (trip.needsCuiabaTechNight) {
+        rows.push({
+          label: 'Notte tecnica a Cuiabá (1 notte)',
+          detail: 'Coincidenza SLZ → CGB per transfer lodge delle 13:20',
+          val: `${fmtEur(trip.cuiabaTech.min * scale)} - ${fmtEur(trip.cuiabaTech.max * scale)}`
+        });
+      }
+
+      rows.push({
+        label: state.includeExtras ? 'Assicurazione medico top + annullamento' : 'Assicurazione solo medico top',
+        detail: state.includeExtras ? 'Polizza completa 22-23 gg (acquistabile entro 12 mesi)' : 'Solo copertura sanitaria (annullamento escluso)',
+        val: `${fmtEur(trip.insurance.min * scale)} - ${fmtEur(trip.insurance.max * scale)}`
+      });
+
       if (state.includeExtras) {
         rows.push({
-          label: 'Pasti liberi e assicurazione top',
-          detail: 'Pranzi/cene fuori dai lodge più polizza medico-annullamento',
-          val: `${fmtEur(trip.extras.min * scale)} - ${fmtEur(trip.extras.max * scale)}`
+          label: 'Pasti liberi, taxi urbani e IOF Brasile (3,5%)',
+          detail: 'Pranzi/cene fuori dal Pantanal più piccoli extra in loco',
+          val: `${fmtEur(trip.meals.min * scale)} - ${fmtEur(trip.meals.max * scale)}`
         });
       }
     }
